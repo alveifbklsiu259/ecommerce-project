@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "product-app.fullname" . }}
+  labels:
+    app: {{ include "product-app.name" . }}
+spec:
+  replicas: {{ .Values.productApp.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "product-app.name" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "product-app.name" . }}
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 90
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values:
+                        - {{ include "product-app.name" . }}
+                topologyKey: kubernetes.io/hostname
+      initContainers:
+        - name: wait-for-db
+          image: busybox:1.36.1
+          command:
+            - sh
+            - -c
+            - 'timeout 90 sh -c "until nc -z {{ .Release.Name }}-postgresql 5432; do echo waiting for database; sleep 5; done"'
+          securityContext:
+            readOnlyRootFilesystem: true
+            runAsUser: 1001
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
+      securityContext:
+        runAsUser: 1001
+      containers:
+        - name: product-app
+          image: "{{ .Values.productApp.image.repository }}:{{ .Values.productApp.image.tag }}"
+          imagePullPolicy: {{ .Values.productApp.image.pullPolicy }}
+          securityContext:
+            # readOnlyRootFilesystem: true
+          resources:
+            {{- toYaml .Values.productApp.resources | nindent 12 }}
+          ports:
+            - containerPort: {{ .Values.productApp.service.port }}
+          envFrom:
+            - secretRef:
+                name: {{ .Values.productApp.secretRefName }}
+            - configMapRef:
+                name: {{ include "product-app.fullname" . }}-configmap

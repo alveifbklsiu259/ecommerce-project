@@ -1,0 +1,9 @@
+dependencies:
+- name: traefik
+  repository: https://traefik.github.io/charts
+  version: 39.0.2
+- name: product-app
+  repository: file://charts/product-app
+  version: 0.1.0
+digest: sha256:dce182f9224c394f672b20f092fece3bc6a1d3fdcfbb76976652749c0a91e495
+generated: "2026-02-22T18:53:56.192376391+08:00"
