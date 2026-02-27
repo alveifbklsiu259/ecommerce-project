@@ -3,16 +3,16 @@ kind: Deployment
 metadata:
   name: {{ include "product-app.fullname" . }}
   labels:
-    app: {{ include "product-app.name" . }}
+    {{- include "product-app.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.productApp.replicaCount }}
   selector:
     matchLabels:
-      app: {{ include "product-app.name" . }}
+      {{- include "product-app.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       labels:
-        app: {{ include "product-app.name" . }}
+        {{- include "product-app.selectorLabels" . | nindent 8 }}
     spec:
       affinity:
         podAntiAffinity:
@@ -21,7 +21,7 @@ spec:
               podAffinityTerm:
                 labelSelector:
                   matchExpressions:
-                    - key: app
+                    - key: app.kubernetes.io/name
                       operator: In
                       values:
                         - {{ include "product-app.name" . }}
@@ -49,8 +49,6 @@ spec:
         - name: product-app
           image: "{{ .Values.productApp.image.repository }}:{{ .Values.productApp.image.tag }}"
           imagePullPolicy: {{ .Values.productApp.image.pullPolicy }}
-          securityContext:
-            # readOnlyRootFilesystem: true
           resources:
             {{- toYaml .Values.productApp.resources | nindent 12 }}
           ports:

@@ -13,3 +13,7 @@ dependencies:
   - name: product-app
     version: 0.1.0
     repository: file://charts/product-app
+
+  - name: auth-app
+    version: 0.1.0
+    repository: file://charts/auth-app

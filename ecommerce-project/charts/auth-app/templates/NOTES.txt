@@ -1,0 +1,9 @@
+{{- if .Values.authApp.service.port }}
+1. The auth-app service is running on port {{ .Values.authApp.service.port }}.
+
+2. To check pods:
+   kubectl get pods -n {{ .Release.Namespace }} -l app={{ include "auth-app.name" . }}
+
+3. To see logs:
+   kubectl logs -n {{ .Release.Namespace }} deploy/{{ include "auth-app.fullname" . }}
+{{- end }}

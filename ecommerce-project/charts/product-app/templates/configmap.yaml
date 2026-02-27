@@ -2,6 +2,8 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ include "product-app.fullname" . }}-configmap
+  labels:
+    {{- include "product-app.labels" . | nindent 4 }}
 data:
   NODE_ENV: {{ .Values.productApp.env.NODE_ENV | quote }}
   PORT: {{ .Values.productApp.env.PORT | quote }}
