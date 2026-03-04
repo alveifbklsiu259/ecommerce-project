@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "product-app.fullname" . }}-migration
+  labels:
+    {{- include "product-app.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-delete-policy": hook-succeeded
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migration
+          image: "{{ .Values.productApp.image.repository }}:{{ .Values.productApp.image.tag }}"
+          imagePullPolicy: {{ .Values.productApp.image.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - 'until nc -z {{ .Release.Name }}-postgresql 5432; do echo waiting for db; sleep 2; done; npx prisma migrate deploy'
+          envFrom:
+            - secretRef:
+                name: {{ .Values.productApp.secretRefName }}
+            - configMapRef:
+                name: {{ include "product-app.fullname" . }}-configmap
