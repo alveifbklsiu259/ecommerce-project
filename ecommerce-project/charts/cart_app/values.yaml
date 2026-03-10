@@ -1,0 +1,47 @@
+cartApp:
+  postgresAlias: cartpostgresql
+  replicaCount: 2
+  image:
+    repository: cart-service
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    port: 8080
+  env:
+    DB_PORT: 5432
+  secretRefName: cart-app-secret
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "512Mi"
+    limits:
+      cpu: "500m"
+      memory: "1Gi"
+
+cartpostgresql:
+  enabled: true
+  auth:
+    username: postgres
+    password: root # This is only for dev use, DO NOT include sensitive data in values file, reference it in cartion from k8s secret like: existingSecret: cart-db-secret
+    database: cart
+
+  primary:
+    resources:
+      requests:
+        memory: 256Mi
+        cpu: 250m
+      limits:
+        memory: 512Mi
+        cpu: 500m
+    persistence:
+      enabled: true
+      size: 1Gi
+
+  readReplicas:
+    resources:
+      requests:
+        memory: 256Mi
+        cpu: 250m
+      limits:
+        memory: 512Mi
+        cpu: 500m

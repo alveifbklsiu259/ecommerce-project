@@ -1,0 +1,18 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "cart-app.fullname" . }}-route
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cart-app.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: ecommerce-gateway
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /carts
+      backendRefs:
+        - name: {{ include "cart-app.fullname" . }}
+          port: {{ .Values.cartApp.service.port }}

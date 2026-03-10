@@ -28,6 +28,23 @@ spec:
                 topologyKey: kubernetes.io/hostname
       securityContext:
         runAsUser: 1001
+      initContainers:
+        - name: wait-for-db
+          image: busybox:1.36.1
+          command:
+            - sh
+            - -c
+            - 'until nc -z {{ printf "%s-%s" .Release.Name .Values.productApp.postgresAlias }} 5432; do echo waiting for db; sleep 2; done;'
+          securityContext:
+            readOnlyRootFilesystem: true
+            runAsUser: 1001
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
       containers:
         - name: product-app
           image: "{{ .Values.productApp.image.repository }}:{{ .Values.productApp.image.tag }}"

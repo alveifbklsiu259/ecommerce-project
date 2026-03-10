@@ -1,4 +1,5 @@
 productApp:
+  postgresAlias: productpostgresql
   replicaCount: 2
   image:
     repository: product-service
@@ -18,7 +19,7 @@ productApp:
       cpu: "500m"
       memory: "1Gi"
 
-postgresql:
+productpostgresql:
   enabled: true
   auth:
     username: postgres

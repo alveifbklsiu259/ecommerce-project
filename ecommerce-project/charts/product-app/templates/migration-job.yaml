@@ -18,7 +18,7 @@ spec:
           command:
             - sh
             - -c
-            - 'until nc -z {{ .Release.Name }}-postgresql 5432; do echo waiting for db; sleep 2; done; npx prisma migrate deploy'
+            - 'until nc -z {{ printf "%s-%s" .Release.Name .Values.productApp.postgresAlias }} 5432; do echo waiting for db; sleep 2; done; npx prisma migrate deploy'
           envFrom:
             - secretRef:
                 name: {{ .Values.productApp.secretRefName }}

@@ -1,0 +1,13 @@
+apiVersion: v2
+name: cart-app
+description: cart app with PostgreSQL db
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+
+dependencies:
+  - name: postgresql
+    alias: cartpostgresql
+    version: 18.4.0
+    repository: https://charts.bitnami.com/bitnami
+    condition: postgresql.enabled
