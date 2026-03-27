@@ -8,5 +8,8 @@ dependencies:
 - name: auth-app
   repository: file://charts/auth-app
   version: 0.1.0
-digest: sha256:c50cb60aa7d99b19cdc9b5937a38f308b1d23a3c28fb5bd069c93b63041a932b
-generated: "2026-02-27T18:19:31.33125739+08:00"
+- name: review-app
+  repository: file://charts/review-app
+  version: 0.1.0
+digest: sha256:45198f7aecbe93e76d7a10cccaf8de90c0c858ba058871ac0345d03018c53b1c
+generated: "2026-03-26T18:21:59.557364345+08:00"

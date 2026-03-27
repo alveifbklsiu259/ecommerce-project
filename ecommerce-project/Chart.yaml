@@ -17,3 +17,7 @@ dependencies:
   - name: auth-app
     version: 0.1.0
     repository: file://charts/auth-app
+
+  - name: review-app
+    version: 0.1.0
+    repository: file://charts/review-app

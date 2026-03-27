@@ -1,0 +1,9 @@
+{{- if .Values.reviewApp.service.port }}
+1. The review-app service is running on port {{ .Values.reviewApp.service.port }}.
+
+2. To check pods:
+   kubectl get pods -n {{ .Release.Namespace }} -l app={{ include "review-app.name" . }}
+
+3. To see logs:
+   kubectl logs -n {{ .Release.Namespace }} deploy/{{ include "review-app.fullname" . }}
+{{- end }}
