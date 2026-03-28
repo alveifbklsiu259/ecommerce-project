@@ -6,5 +6,7 @@ metadata:
     {{- include "cart-app.labels" . | nindent 4 }}
 data:
   DB_PORT: {{ .Values.cartApp.env.DB_PORT | quote }}
-  DB_HOST: {{ printf "%s-%s" .Release.Name .Values.cartApp.postgresAlias | quote }}
+  DB_HOST: {{ printf "%s-rw.%s.svc.cluster.local" .Values.cartDb.clusterName .Release.Namespace }}
+  DB_NAME: {{ .Values.cartDb.databaseName }}
+  DB_USER: {{ .Values.cartDb.owner }}
 

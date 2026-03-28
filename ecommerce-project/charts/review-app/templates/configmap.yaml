@@ -5,3 +5,4 @@ metadata:
   labels:
     {{- include "review-app.labels" . | nindent 4 }}
 data:
+  DB_HOST: {{ printf "%s-rw.%s.svc.cluster.local" .Values.reviewDb.clusterName .Release.Namespace }}

@@ -19,30 +19,7 @@ productApp:
       cpu: "500m"
       memory: "1Gi"
 
-productpostgresql:
-  enabled: true
-  auth:
-    username: postgres
-    password: root # This is only for dev use, DO NOT include sensitive data in values file, reference it in production from k8s secret like: existingSecret: product-db-secret
-    database: product
-
-  primary:
-    resources:
-      requests:
-        memory: 256Mi
-        cpu: 250m
-      limits:
-        memory: 512Mi
-        cpu: 500m
-    persistence:
-      enabled: true
-      size: 1Gi
-
-  readReplicas:
-    resources:
-      requests:
-        memory: 256Mi
-        cpu: 250m
-      limits:
-        memory: 512Mi
-        cpu: 500m
+productDb:
+  clusterName: product-app-db
+  databaseName: product
+  owner: product_user

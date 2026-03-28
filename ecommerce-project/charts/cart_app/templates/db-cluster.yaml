@@ -1,0 +1,15 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ .Values.cartDb.clusterName }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  enableSuperuserAccess: false
+  instances: 2
+  imageName: ghcr.io/cloudnative-pg/postgresql:16
+  storage:
+    size: 1Gi
+  bootstrap:
+    initdb:
+      database: {{ .Values.cartDb.databaseName }}
+      owner: {{ .Values.cartDb.owner }}

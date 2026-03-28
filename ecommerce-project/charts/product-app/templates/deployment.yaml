@@ -34,7 +34,14 @@ spec:
           command:
             - sh
             - -c
-            - 'until nc -z {{ printf "%s-%s" .Release.Name .Values.productApp.postgresAlias }} 5432; do echo waiting for db; sleep 2; done;'
+            - 'until nc -z $DB_HOST $port; do echo waiting for db; sleep 2; done;'
+          envFrom:
+            - secretRef:
+                name: {{ .Values.productApp.secretRefName }}
+            - secretRef:
+                name: {{ .Values.productDb.clusterName }}-app # created by CNPG
+            - configMapRef:
+                name: {{ include "product-app.fullname" . }}-configmap
           securityContext:
             readOnlyRootFilesystem: true
             runAsUser: 1001
@@ -56,5 +63,10 @@ spec:
           envFrom:
             - secretRef:
                 name: {{ .Values.productApp.secretRefName }}
+            - secretRef:
+                name: {{ .Values.productDb.clusterName }}-app # created by CNPG
             - configMapRef:
                 name: {{ include "product-app.fullname" . }}-configmap
+          env:
+            - name: DATABASE_URL
+              value: "postgresql://$(username):$(password)@$(DB_HOST):$(port)/$(dbname)"

@@ -17,7 +17,14 @@ spec:
           command:
             - sh
             - -c
-            - 'until nc -z {{ printf "%s-%s" .Release.Name .Values.cartApp.postgresAlias }} 5432; do echo waiting for db; sleep 2; done;'
+            - 'until nc -z $DB_HOST $port; do echo waiting for db; sleep 2; done;'
+          envFrom:
+            - secretRef:
+                name: {{ .Values.cartApp.secretRefName }}
+            - secretRef:
+                name: {{ .Values.cartDb.clusterName }}-app # created by CNPG
+            - configMapRef:
+                name: {{ include "cart-app.fullname" . }}-configmap
           securityContext:
             readOnlyRootFilesystem: true
             runAsUser: 1001
@@ -35,8 +42,15 @@ spec:
           envFrom:
             - secretRef:
                 name: {{ .Values.cartApp.secretRefName }}
+            - secretRef:
+                name: {{ .Values.cartDb.clusterName }}-app # created by CNPG
             - configMapRef:
                 name: {{ include "cart-app.fullname" . }}-configmap
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: flyway
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.cartDb.clusterName }}-app # created by CNPG
+                  key: password

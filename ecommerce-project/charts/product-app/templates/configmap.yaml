@@ -7,3 +7,4 @@ metadata:
 data:
   NODE_ENV: {{ .Values.productApp.env.NODE_ENV | quote }}
   PORT: {{ .Values.productApp.env.PORT | quote }}
+  DB_HOST: {{ printf "%s-rw.%s.svc.cluster.local" .Values.productDb.clusterName .Release.Namespace }}
