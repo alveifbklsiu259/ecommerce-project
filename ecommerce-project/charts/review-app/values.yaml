@@ -1,5 +1,4 @@
 reviewApp:
-  postgresAlias: reviewpostgresql
   replicaCount: 2
   image:
     repository: review-service
@@ -17,30 +16,7 @@ reviewApp:
       cpu: "500m"
       memory: "1Gi"
 
-reviewpostgresql:
-  enabled: true
-  auth:
-    username: postgres
-    password: root # This is only for dev use, DO NOT include sensitive data in values file, reference it in reviewion from k8s secret like: existingSecret: review-db-secret
-    database: review
-
-  primary:
-    resources:
-      requests:
-        memory: 256Mi
-        cpu: 250m
-      limits:
-        memory: 512Mi
-        cpu: 500m
-    persistence:
-      enabled: true
-      size: 1Gi
-
-  readReplicas:
-    resources:
-      requests:
-        memory: 256Mi
-        cpu: 250m
-      limits:
-        memory: 512Mi
-        cpu: 500m
+reviewDb:
+  clusterName: review-app-db
+  databaseName: review
+  owner: review_user

@@ -17,7 +17,14 @@ spec:
           command:
             - sh
             - -c
-            - 'until nc -z {{ printf "%s-%s" .Release.Name .Values.reviewApp.postgresAlias }} 5432; do echo waiting for db; sleep 2; done;'
+            - 'until nc -z $DB_HOST $port; do echo waiting for db; sleep 2; done;'
+          envFrom:
+            - secretRef:
+                name: {{ .Values.reviewApp.secretRefName }}
+            - secretRef:
+                name: {{ .Values.reviewDb.clusterName }}-app # created by CNPG
+            - configMapRef:
+                name: {{ include "review-app.fullname" . }}-configmap
           securityContext:
             readOnlyRootFilesystem: true
             runAsUser: 1001
@@ -36,5 +43,10 @@ spec:
           envFrom:
             - secretRef:
                 name: {{ .Values.reviewApp.secretRefName }}
+            - secretRef:
+                name: {{ .Values.reviewDb.clusterName }}-app # created by CNPG
             - configMapRef:
                 name: {{ include "review-app.fullname" . }}-configmap
+          env:
+            - name: POSTGRESQL_URL
+              value: "postgresql+asyncpg://$(username):$(password)@$(DB_HOST):$(port)/$(dbname)"
