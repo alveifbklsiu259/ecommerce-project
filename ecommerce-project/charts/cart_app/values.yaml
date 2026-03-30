@@ -1,5 +1,5 @@
 cartApp:
-  postgresAlias: cartpostgresql
+  gatewayNamespace: traefik
   replicaCount: 2
   image:
     repository: cart-service

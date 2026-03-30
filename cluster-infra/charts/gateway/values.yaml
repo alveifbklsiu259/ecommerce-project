@@ -1,0 +1,4 @@
+gateway:
+  name: ecommerce-gateway
+  namespace: traefik
+  hostname: ecommerce.local

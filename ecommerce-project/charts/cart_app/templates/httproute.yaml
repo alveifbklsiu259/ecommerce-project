@@ -7,7 +7,10 @@ metadata:
     {{- include "cart-app.labels" . | nindent 4 }}
 spec:
   parentRefs:
-    - name: ecommerce-gateway
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: ecommerce-gateway
+      namespace: {{ .Values.cartApp.gatewayNamespace }}
   rules:
     - matches:
         - path:

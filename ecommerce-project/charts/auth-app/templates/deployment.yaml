@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "auth-app.fullname" . }}
+  namespace: {{ .Release.Namespace }}
   labels:
     {{- include "auth-app.labels" . | nindent 4 }}
 spec:
@@ -32,7 +33,12 @@ spec:
           command:
             - sh
             - -c
-            - 'timeout 90 sh -c "until nc -z {{ .Release.Name }}-mongodb 27017; do echo waiting for database; sleep 5; done"'
+            - 'timeout 90 sh -c "until nc -z $DB_HOST $DB_PORT; do echo waiting for database; sleep 5; done"'
+          envFrom:
+            - secretRef:
+                name: {{ .Values.authApp.secretRefName }}
+            - configMapRef:
+                name: {{ include "auth-app.fullname" . }}-configmap
           securityContext:
             readOnlyRootFilesystem: true
             runAsUser: 1001
