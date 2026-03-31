@@ -1,10 +1,10 @@
 repositories:
   - name: traefik
     url: https://traefik.github.io/charts
-  - name: mongodb
-    url: https://mongodb.github.io/helm-charts
   - name: cnpg
     url: https://cloudnative-pg.github.io/charts
+  # - name: mongodb
+  #   url: https://mongodb.github.io/helm-charts
 
 releases:
   - name: traefik
@@ -14,12 +14,13 @@ releases:
     values:
       - values/traefik.yaml
 
-  - name: mongodb-operator
-    namespace: mongodb-operator
-    chart: mongodb/mongodb-kubernetes
-    version: 1.7.0
-    values:
-      - values/mongodb.yaml
+  # TODO: migrate to mongodb operator
+  # - name: mongodb-operator
+  #   namespace: mongodb-operator
+  #   chart: mongodb/mongodb-kubernetes
+  #   version: 1.7.0
+  #   values:
+  #     - values/mongodb.yaml
 
   - name: cnpg-operator
     namespace: cnpg-system
@@ -32,5 +33,4 @@ releases:
     values:
       - charts/gateway/values.yaml
     needs:
-      - traefik 
-
+      - traefik

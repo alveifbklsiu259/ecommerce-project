@@ -4,3 +4,9 @@ description: auth app with mongodb
 type: application
 version: 0.1.0
 appVersion: "1.0.0"
+
+dependencies:
+  - name: mongodb
+    version: 18.6.0
+    repository: https://charts.bitnami.com/bitnami
+    condition: mongodb.enabled

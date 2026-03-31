@@ -20,8 +20,25 @@ authApp:
       cpu: "500m"
       memory: "1Gi"
 
-authDb:
-  clusterName: auth-app-db
-  databaseName: auth
-  owner: auth_user
-  serviceName: auth-mongodb-svc
+mongodb:
+  enabled: true
+  architecture: standalone
+
+  auth:
+    rootPassword: secret
+    username: appuser
+    # This is only for dev use, DO NOT include sensitive data in values file, reference it in production from k8s secret like: existingSecret: auth-db-secret
+    password: apppass
+    database: users
+
+  resources:
+    requests:
+      memory: 512Mi
+      cpu: 250m
+    limits:
+      memory: 1Gi
+      cpu: 500m
+
+  persistence:
+    enabled: true
+    size: 1Gi
