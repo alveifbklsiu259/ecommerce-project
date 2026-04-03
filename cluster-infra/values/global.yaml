@@ -1,0 +1,9 @@
+gateway:
+  name: ecommerce-gateway
+  namespace: traefik
+  hostname: ecommerce.local
+
+elastic:
+  namespace: ecommerce
+  elasticsearchServiceName: elasticsearch-es-http
+  kibanaServiceName: ecommerce-es-stack-eck-kibana-kb-http

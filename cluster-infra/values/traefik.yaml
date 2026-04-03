@@ -2,8 +2,6 @@ providers:
   kubernetesGateway:
     enabled: true
 
-namespaceOverride: traefik
-
 logs:
   general:
     level: INFO

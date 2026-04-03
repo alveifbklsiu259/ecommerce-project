@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cert-gen-config
+  namespace: traefik
+data:
+  san.cnf: |
+    [req]
+    distinguished_name = req_distinguished_name
+    req_extensions = v3_req
+    prompt = no
+    [req_distinguished_name]
+    CN = {{ .Values.gateway.hostname }}
+    [v3_req]
+    subjectAltName = @alt_names
+    [alt_names]
+    DNS.1 = *.{{ .Values.gateway.hostname }}
+    DNS.2 = {{ .Values.gateway.hostname }}

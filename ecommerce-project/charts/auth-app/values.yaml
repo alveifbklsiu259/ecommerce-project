@@ -1,5 +1,4 @@
 authApp:
-  gatewayNamespace: traefik
   replicaCount: 2
   image:
     repository: auth-service

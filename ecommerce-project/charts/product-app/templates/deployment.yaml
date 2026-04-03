@@ -52,6 +52,14 @@ spec:
             limits:
               cpu: "200m"
               memory: "256Mi"
+
+        - name: wait-for-es
+          image: curlimages/curl:8.4.0
+          command:
+            - sh
+            - -c
+            # check either 200 or 401
+            - 'until curl -k -s -o /dev/null -w "%{http_code}" {{ .Values.global.elastic.elasticsearchHost }} | grep -qE "200|401"; do echo waiting for es; sleep 2; done;'
       containers:
         - name: product-app
           image: "{{ .Values.productApp.image.repository }}:{{ .Values.productApp.image.tag }}"
@@ -60,6 +68,10 @@ spec:
             {{- toYaml .Values.productApp.resources | nindent 12 }}
           ports:
             - containerPort: {{ .Values.productApp.service.port }}
+          volumeMounts:
+            - name: es-certs
+              mountPath: /etc/elasticsearch/certs
+              readOnly: true
           envFrom:
             - secretRef:
                 name: {{ .Values.productApp.secretRefName }}
@@ -70,3 +82,23 @@ spec:
           env:
             - name: DATABASE_URL
               value: "postgresql://$(username):$(password)@$(DB_HOST):$(port)/$(dbname)"
+            - name: ELASTIC_HOST
+              value: {{ .Values.global.elastic.elasticsearchHost }}
+            - name: ELASTIC_CERTIFICATE
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.global.elastic.certSecretRefName }}
+                  key: {{ .Values.global.elastic.caKey }}
+            - name: ELASTIC_CERTIFICATE_PATH
+              value: "/etc/elasticsearch/certs/{{ .Values.global.elastic.caKey }}"
+            - name: ELASTIC_USERNAME 
+              value: {{ .Values.global.elastic.username }}
+            - name: ELASTIC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.global.elastic.userSecretRefName }}
+                  key: {{ .Values.global.elastic.passwordKey }}
+      volumes:
+        - name: es-certs
+          secret:
+            secretName: {{ .Values.global.elastic.certSecretRefName }}

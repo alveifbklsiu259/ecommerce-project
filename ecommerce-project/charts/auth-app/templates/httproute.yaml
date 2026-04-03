@@ -6,11 +6,13 @@ metadata:
   labels:
     {{- include "auth-app.labels" . | nindent 4 }}
 spec:
+  hostnames:
+    - {{ .Values.global.gateway.hostname }}
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
-      name: ecommerce-gateway
-      namespace: {{ .Values.authApp.gatewayNamespace }}
+      name: {{ .Values.global.gateway.name }}
+      namespace: {{ .Values.global.gateway.namespace }}
   rules:
     - matches:
         - path:

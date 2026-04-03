@@ -3,6 +3,8 @@ repositories:
     url: https://traefik.github.io/charts
   - name: cnpg
     url: https://cloudnative-pg.github.io/charts
+  - name: elastic
+    url: https://helm.elastic.co
   # - name: mongodb
   #   url: https://mongodb.github.io/helm-charts
 
@@ -12,7 +14,53 @@ releases:
     chart: traefik/traefik
     version: 39.0.2
     values:
-      - values/traefik.yaml
+      - ./values/traefik.yaml
+
+  - name: cnpg-operator
+    namespace: cnpg-system
+    chart: cnpg/cloudnative-pg
+    version: 0.27.1
+
+  - name: eck-operator
+    namespace: elastic-system
+    chart: elastic/eck-operator
+    version: 3.3.1
+    installed: true
+
+  - name: ecommerce-es-stack
+    namespace: ecommerce
+    chart: elastic/eck-stack
+    version: 0.18.1
+    values:
+      - ./values/eck-stack.yaml
+    needs:
+      - elastic-system/eck-operator
+
+  - name: cert-copy-job
+    namespace: ecommerce
+    chart: ./charts/cert-copier
+    wait: true
+    values:
+      - ./charts/cert-copier/values.yaml
+    needs:
+      - ecommerce-es-stack
+
+  - name: self-signed-cert-gen
+    namespace: traefik
+    chart: ./charts/cert-generator
+    wait: true
+    values:
+      - ./values/global.yaml
+
+  - name: ecommerce-gateway
+    namespace: traefik
+    chart: ./charts/gateway
+    values:
+      - ./values/global.yaml
+    needs:
+      - traefik
+      - ecommerce/cert-copy-job
+      - self-signed-cert-gen
 
   # TODO: migrate to mongodb operator
   # - name: mongodb-operator
@@ -21,16 +69,3 @@ releases:
   #   version: 1.7.0
   #   values:
   #     - values/mongodb.yaml
-
-  - name: cnpg-operator
-    namespace: cnpg-system
-    chart: cnpg/cloudnative-pg
-    version: 0.27.1
-
-  - name: ecommerce-gateway
-    namespace: traefik
-    chart: ./charts/gateway
-    values:
-      - charts/gateway/values.yaml
-    needs:
-      - traefik

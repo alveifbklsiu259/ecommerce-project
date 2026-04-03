@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cert-copier
+description: Copy ECK TLS secrets into ConfigMaps for Gateway BackendTLSPolicy
+type: application
+version: 0.1.0
+appVersion: "1.0"

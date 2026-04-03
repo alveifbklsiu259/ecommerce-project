@@ -1,0 +1,45 @@
+eck-elasticsearch:
+  enabled: true
+  version: 8.19.13
+  nodeSets:
+    - name: default
+      count: 1
+      config:
+        node.store.allow_mmap: false
+      podTemplate:
+        spec:
+          containers:
+            - name: elasticsearch
+              resources:
+                requests:
+                  memory: 512Mi
+                  cpu: 0.25
+                limits:
+                  memory: 1Gi
+                  cpu: 0.5
+      volumeClaimTemplates:
+        - metadata:
+            name: elasticsearch-data
+          spec:
+            accessModes: ["ReadWriteOnce"]
+            resources:
+              requests:
+                storage: 5Gi
+  # http:
+  #   tls:
+  #     selfSignedCertificate:
+  #       disabled: true
+  #
+eck-kibana:
+  enabled: true
+  version: 8.19.13
+  count: 1
+  elasticsearchRef:
+    name: elasticsearch
+  # http:
+  #   service:
+  #     spec:
+  #       type: LoadBalancer
+  # tls:
+  #   selfSignedCertificate:
+  #     disabled: true

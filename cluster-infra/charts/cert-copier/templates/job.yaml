@@ -1,0 +1,41 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "cert-copier.fullname" . }}
+  namespace: {{ .Release.Namespace }} 
+spec:
+  ttlSecondsAfterFinished: {{ .Values.ttlSecondsAfterFinished }}
+  template:
+    spec:
+      serviceAccountName: {{ include "cert-copier.fullname" . }}-sa
+      containers:
+        - name: kubectl
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          command:
+            - /bin/sh
+            - -c
+            - |
+              NAMESPACE="{{ .Release.Namespace }}"
+              
+              # Wait loop for all secrets
+              echo "Waiting for ECK secrets in $NAMESPACE..."
+              until {{ range .Values.certCopies }}kubectl get secret {{ .secretName }} -n $NAMESPACE >/dev/null 2>&1 && {{ end }} true; do
+                echo "Waiting for secrets..."
+                sleep 5
+              done
+
+              {{- range .Values.certCopies }}
+              echo "Processing {{ .secretName }} -> {{ .configMapName }}..."
+              CA_CERT=$(kubectl get secret "{{ .secretName }}" -n $NAMESPACE -o jsonpath='{.data.{{ .dataKey | replace "." "\\." }}}')
+              
+              if [ -z "$CA_CERT" ]; then
+                echo "Error: Key {{ .dataKey }} not found in {{ .secretName }}"
+                exit 1
+              fi
+
+              kubectl create configmap "{{ .configMapName }}" \
+                --from-literal={{ .dataKey }}="$(echo "$CA_CERT" | base64 -d)" \
+                -n $NAMESPACE \
+                --dry-run=client -o yaml | kubectl apply -f -
+              {{- end }}
+      restartPolicy: {{ .Values.restartPolicy }}

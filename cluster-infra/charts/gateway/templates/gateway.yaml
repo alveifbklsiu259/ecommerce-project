@@ -6,18 +6,27 @@ metadata:
 spec:
   gatewayClassName: traefik
   listeners:
-    - name: http
-      protocol: HTTP
-      port: 80
-      hostname: {{ .Values.gateway.hostname }}
+    - name: https-wildcard
+      protocol: HTTPS
+      port: 443
+      hostname: "*.{{ .Values.gateway.hostname }}"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: ecommerce-cert
+            namespace: {{ .Values.gateway.namespace }}
       allowedRoutes:
         namespaces:
           from: All
-    # - name: https
-    #   protocol: HTTPS
-    #   port: 443
-    #   hostname: {{ .Values.gateway.hostname }}
-    # tls:
-    #   certificateRefs:
-    #     - name: product-tls
-    #       kind: Secret
+    - name: https-root
+      protocol: HTTPS
+      port: 443
+      hostname: "{{ .Values.gateway.hostname }}"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: ecommerce-cert
+            namespace: {{ .Values.gateway.namespace }}
+      allowedRoutes:
+        namespaces:
+          from: All

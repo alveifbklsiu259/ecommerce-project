@@ -1,0 +1,16 @@
+image:
+  repository: alpine/k8s
+  tag: 1.31.1
+
+# List of secrets to monitor and copy
+certCopies:
+  - secretName: elasticsearch-es-http-certs-public
+    configMapName: elasticsearch-ca-pem
+    dataKey: "ca.crt"
+  - secretName: ecommerce-es-stack-eck-kibana-kb-http-certs-public
+    configMapName: kibana-ca-pem
+    dataKey: "ca.crt"
+
+# Job settings
+ttlSecondsAfterFinished: 3600
+restartPolicy: OnFailure

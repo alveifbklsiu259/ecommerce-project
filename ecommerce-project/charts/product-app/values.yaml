@@ -1,5 +1,4 @@
 productApp:
-  gatewayNamespace: traefik
   replicaCount: 2
   image:
     repository: product-service

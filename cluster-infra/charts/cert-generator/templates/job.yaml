@@ -1,0 +1,41 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: generate-self-signed-cert
+  namespace: traefik
+spec:
+  template:
+    spec:
+      serviceAccountName: cert-generator-sa
+      volumes:
+        - name: config-volume
+          configMap:
+            name: cert-gen-config
+      containers:
+        - name: openssl-kubectl
+          image: bitnami/kubectl:latest
+          volumeMounts:
+            - name: config-volume
+              mountPath: /etc/ssl/certs/custom
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -e
+              cd /tmp
+              # 1. Generate Key
+              openssl ecparam -name prime256v1 -genkey -noout -out tls.key
+              # 2. Generate CSR using the ConfigMap's san.cnf
+              openssl req -new -key tls.key -out tls.csr -config /etc/ssl/certs/custom/san.cnf
+              # 3. Generate CRT
+              openssl x509 -req -days 1825 -in tls.csr -signkey tls.key -out tls.crt -extensions v3_req -extfile /etc/ssl/certs/custom/san.cnf
+              
+              # 4. Create the Secret (Idempotent)
+              kubectl create secret tls ecommerce-cert \
+                --cert=tls.crt \
+                --key=tls.key \
+                -n traefik \
+                --dry-run=client -o yaml | kubectl apply -f -
+              
+              echo "Self-signed certificate secret 'ecommerce-cert' created successfully."
+      restartPolicy: OnFailure
