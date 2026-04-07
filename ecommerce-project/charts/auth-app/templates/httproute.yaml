@@ -5,6 +5,8 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "auth-app.labels" . | nindent 4 }}
+  annotations:
+    traefik.ingress.kubernetes.io/router.priority: "10"
 spec:
   hostnames:
     - {{ .Values.global.gateway.hostname }}
@@ -14,6 +16,48 @@ spec:
       name: {{ .Values.global.gateway.name }}
       namespace: {{ .Values.global.gateway.namespace }}
   rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: "/api/auth"
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /auth
+      backendRefs:
+        - name: {{ include "auth-app.fullname" . }}
+          port: {{ .Values.authApp.service.port }}
+
+    - matches:
+        - path:
+            type: PathPrefix
+            value: "/api/users"
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /users
+      backendRefs:
+        - name: {{ include "auth-app.fullname" . }}
+          port: {{ .Values.authApp.service.port }}
+
+    - matches:
+        - path:
+            type: PathPrefix
+            value: "/api/admin"
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /admin
+      backendRefs:
+        - name: {{ include "auth-app.fullname" . }}
+          port: {{ .Values.authApp.service.port }}
+
     - matches:
         - path:
             type: PathPrefix

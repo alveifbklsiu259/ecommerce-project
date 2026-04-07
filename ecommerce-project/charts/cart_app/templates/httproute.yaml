@@ -5,6 +5,8 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "cart-app.labels" . | nindent 4 }}
+  annotations:
+    traefik.ingress.kubernetes.io/router.priority: "10"
 spec:
   hostnames:
     - {{ .Values.global.gateway.hostname }}
@@ -17,7 +19,13 @@ spec:
     - matches:
         - path:
             type: PathPrefix
-            value: /carts
+            value: "/api/carts"
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /carts
       backendRefs:
         - name: {{ include "cart-app.fullname" . }}
           port: {{ .Values.cartApp.service.port }}

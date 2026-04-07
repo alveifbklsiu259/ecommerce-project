@@ -5,6 +5,8 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "product-app.labels" . | nindent 4 }}
+  annotations:
+    traefik.ingress.kubernetes.io/router.priority: "10"
 spec:
   hostnames:
     - {{ .Values.global.gateway.hostname }}
@@ -17,19 +19,69 @@ spec:
     - matches:
         - path:
             type: PathPrefix
-            value: /products
+            value: "/api/products"
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /products
+      backendRefs:
+        - name: {{ include "product-app.fullname" . }}
+          port: {{ .Values.productApp.service.port }}
+
+    - matches:
         - path:
             type: PathPrefix
-            value: /categories
+            value: "/api/categories"
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /categories
+      backendRefs:
+        - name: {{ include "product-app.fullname" . }}
+          port: {{ .Values.productApp.service.port }}
+
+    - matches:
         - path:
             type: PathPrefix
-            value: /filter-delimiters
+            value: "/api/filter-delimiters"
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /filter-deminiters
+      backendRefs:
+        - name: {{ include "product-app.fullname" . }}
+          port: {{ .Values.productApp.service.port }}
+
+    - matches:
         - path:
             type: PathPrefix
-            value: /filters
+            value: "/api/filters"
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /filters
+      backendRefs:
+        - name: {{ include "product-app.fullname" . }}
+          port: {{ .Values.productApp.service.port }}
+
+    - matches:
         - path:
             type: PathPrefix
-            value: /sort-options
+            value: "/api/sort-options"
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /sort-options
       backendRefs:
         - name: {{ include "product-app.fullname" . }}
           port: {{ .Values.productApp.service.port }}

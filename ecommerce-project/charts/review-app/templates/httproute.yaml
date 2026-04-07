@@ -5,6 +5,8 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "review-app.labels" . | nindent 4 }}
+  annotations:
+    traefik.ingress.kubernetes.io/router.priority: "10"
 spec:
   hostnames:
     - {{ .Values.global.gateway.hostname }}
@@ -17,10 +19,39 @@ spec:
     - matches:
         - path:
             type: PathPrefix
-            value: /reviews
+            value: "/api/reviews"
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /reviews
+      backendRefs:
+        - name: {{ include "review-app.fullname" . }}
+          port: {{ .Values.reviewApp.service.port }}
+    - matches:
         - path:
             type: PathPrefix
-            value: /thumbs
+            value: "/api/thumbs"
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /thumbs
+      backendRefs:
+        - name: {{ include "review-app.fullname" . }}
+          port: {{ .Values.reviewApp.service.port }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: "/api/reviews-docs"
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /docs
       backendRefs:
         - name: {{ include "review-app.fullname" . }}
           port: {{ .Values.reviewApp.service.port }}

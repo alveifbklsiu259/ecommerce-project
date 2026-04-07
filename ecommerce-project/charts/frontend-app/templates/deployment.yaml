@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "frontend-app.fullname" . }}
+  labels:
+    {{- include "frontend-app.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.frontendApp.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "frontend-app.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "frontend-app.selectorLabels" . | nindent 8 }}
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 90
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app.kubernetes.io/name
+                      operator: In
+                      values:
+                        - {{ include "frontend-app.name" . }}
+                topologyKey: kubernetes.io/hostname
+      containers:
+        - name: frontend-app
+          image: "{{ .Values.frontendApp.image.repository }}:{{ .Values.frontendApp.image.tag }}"
+          imagePullPolicy: {{ .Values.frontendApp.image.pullPolicy }}
+          resources:
+            {{- toYaml .Values.frontendApp.resources | nindent 12 }}
+          ports:
+            - containerPort: {{ .Values.frontendApp.service.port }}
+          # envFrom:
+          #   - secretRef:
+          #       name: {{ .Values.frontendApp.secretRefName }}
+          #   - configMapRef:
+          #       name: {{ include "frontend-app.fullname" . }}-configmap
