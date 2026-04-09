@@ -1,0 +1,118 @@
+apiVersion: skaffold/v4beta13
+kind: Config
+metadata:
+  name: ecommerce-app
+build:
+  local:
+    useBuildkit: true
+  artifacts:
+    - image: product-service
+      context: ../product-service
+      docker:
+        dockerfile: Dockerfile
+        target: dev
+      sync:
+        manual:
+          - src: "src/**"
+            dest: /app/product-service/src
+            strip: "src/"
+
+    - image: auth-service
+      context: ../auth-service
+      docker:
+        dockerfile: Dockerfile
+        target: dev
+      sync:
+        manual:
+          - src: "src/**"
+            dest: /app/auth-service/src
+            strip: "src/"
+
+    - image: review-service
+      context: ../review-service
+      docker:
+        dockerfile: Dockerfile
+        target: dev
+      sync:
+        manual:
+          - src: "review_service/**"
+            dest: /app/review_service
+            strip: "review_service/"
+
+    - image: cart-service
+      context: ../cart-service
+      docker:
+        dockerfile: Dockerfile
+        target: dev
+      sync:
+        manual:
+          - src: "src/**"
+            dest: /app/cart-service/src
+            strip: "src/"
+
+    - image: ecommerce-frontend
+      context: ../mf
+      docker:
+        dockerfile: Dockerfile
+        target: dev
+      sync:
+        manual:
+          - src: "src/**"
+            dest: /app/ecommerce-frontend/src
+            strip: "src/"
+manifests:
+  helm:
+    releases:
+      - name: ecommerce-project
+        chartPath: ecommerce-project
+        namespace: ecommerce
+        createNamespace: true
+        setValues:
+          # Use the names from Chart.yaml dependencies
+          product-app.replicaCount: 1
+          auth-app.replicaCount: 1
+          review-app.replicaCount: 1
+          cart-app.replicaCount: 1
+          frontend-app.replicaCount: 1
+        setValueTemplates:
+          product-app.image.repository: "{{.IMAGE_REPO_product_service}}"
+          product-app.image.tag: "{{.IMAGE_TAG_product_service}}"
+          auth-app.image.repository: "{{.IMAGE_REPO_auth_service}}"
+          auth-app.image.tag: "{{.IMAGE_TAG_auth_service}}"
+          review-app.image.repository: "{{.IMAGE_REPO_review_service}}"
+          review-app.image.tag: "{{.IMAGE_TAG_review_service}}"
+          cart-app.image.repository: "{{.IMAGE_REPO_cart_service}}"
+          cart-app.image.tag: "{{.IMAGE_TAG_cart_service}}"
+          frontend-app.image.repository: "{{.IMAGE_REPO_ecommerce_frontend}}"
+          frontend-app.image.tag: "{{.IMAGE_TAG_ecommerce_frontend}}"
+# profiles:
+#   - name: dev
+#     activation: [{ command: dev }]
+#     manifests:
+#       helm:
+#         releases:
+#           - name: ecommerce-project
+#             chartPath: ecommerce-project
+#             setValueTemplates:
+#               productApp.replicaCount: "1"
+#               authApp.replicaCount: "1"
+#               reviewApp.replicaCount: "1"
+#               cartApp.replicaCount: "1"
+#               frontendApp.replicaCount: "1"
+#   - name: prod
+#     patches:
+#       - op: replace
+#         path: /build/artifacts/0/docker/target
+#         value: prod
+#       - op: replace
+#         path: /build/artifacts/1/docker/target
+#         value: prod
+#       - op: replace
+#         path: /build/artifacts/2/docker/target
+#         value: prod
+#       - op: replace
+#         path: /build/artifacts/3/docker/target
+#         value: prod
+#       - op: replace
+#         path: /build/artifacts/4/docker/target
+#         value: prod

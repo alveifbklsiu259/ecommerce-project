@@ -1,33 +1,17 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: batch/v1
+kind: Job
 metadata:
-  name: {{ include "cart-app.fullname" . }}
+  name: {{ include "cart-app.fullname" . }}-migration
+  namespace: {{ .Release.Namespace }}
   labels:
     {{- include "cart-app.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-delete-policy": hook-succeeded
 spec:
-  replicas: {{ .Values.cartApp.replicaCount }}
-  selector:
-    matchLabels:
-      {{- include "cart-app.selectorLabels" . | nindent 6 }}
   template:
-    metadata:
-      labels:
-        {{- include "cart-app.selectorLabels" . | nindent 8 }}
     spec:
-      affinity:
-        podAntiAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 90
-              podAffinityTerm:
-                labelSelector:
-                  matchExpressions:
-                    - key: app.kubernetes.io/name
-                      operator: In
-                      values:
-                        - {{ include "cart-app.name" . }}
-                topologyKey: kubernetes.io/hostname
-      securityContext:
-        runAsUser: 1001
+      restartPolicy: Never
       initContainers:
         - name: wait-for-db
           image: busybox:1.36.1
@@ -53,13 +37,9 @@ spec:
               cpu: "200m"
               memory: "256Mi"
       containers:
-        - name: cart-app
+        - name: migration
           image: "{{ .Values.cartApp.image.repository }}:{{ .Values.cartApp.image.tag }}"
           imagePullPolicy: {{ .Values.cartApp.image.pullPolicy }}
-          resources:
-            {{- toYaml .Values.cartApp.resources | nindent 12 }}
-          ports:
-            - containerPort: {{ .Values.cartApp.service.port }}
           envFrom:
             - secretRef:
                 name: {{ .Values.cartApp.secretRefName }}
@@ -68,6 +48,8 @@ spec:
             - configMapRef:
                 name: {{ include "cart-app.fullname" . }}-configmap
           env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: flyway
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:

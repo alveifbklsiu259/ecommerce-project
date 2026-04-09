@@ -8,5 +8,11 @@ dependencies:
 - name: review-app
   repository: file://charts/review-app
   version: 0.1.0
-digest: sha256:44d7adde01f18fa0278369b9d874f629cff0313999dd7f8721d6b61665a19741
-generated: "2026-03-30T18:27:06.458759236+08:00"
+- name: cart-app
+  repository: file://charts/cart-app
+  version: 0.1.0
+- name: frontend-app
+  repository: file://charts/frontend-app
+  version: 0.1.0
+digest: sha256:c36ac5ad11d3e79a814e579dc05c45c9879bc777c817770660dcba6161dc2892
+generated: "2026-04-08T23:28:51.827790513+08:00"

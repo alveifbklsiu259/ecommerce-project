@@ -2,6 +2,7 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: {{ include "product-app.fullname" . }}-migration
+  namespace: {{ .Release.Namespace }}
   labels:
     {{- include "product-app.labels" . | nindent 4 }}
   annotations:

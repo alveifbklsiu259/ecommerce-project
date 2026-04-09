@@ -17,3 +17,11 @@ dependencies:
   - name: review-app
     version: 0.1.0
     repository: file://charts/review-app
+
+  - name: cart-app
+    version: 0.1.0
+    repository: file://charts/cart-app
+
+  - name: frontend-app
+    version: 0.1.0
+    repository: file://charts/frontend-app
