@@ -1,5 +1,5 @@
-{{- if .Values.productApp.service.port }}
-1. The product-app service is running on port {{ .Values.productApp.service.port }}.
+{{- if .Values.service.port }}
+1. The product-app service is running on port {{ .Values.service.port }}.
 
 2. To check pods:
    kubectl get pods -n {{ .Release.Namespace }} -l app={{ include "product-app.name" . }}

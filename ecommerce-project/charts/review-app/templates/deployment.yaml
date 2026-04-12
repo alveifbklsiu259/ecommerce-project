@@ -6,7 +6,7 @@ metadata:
   labels:
     {{- include "review-app.labels" . | nindent 4 }}
 spec:
-  replicas: {{ .Values.reviewApp.replicaCount }}
+  replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
       {{- include "review-app.selectorLabels" . | nindent 6 }}
@@ -38,7 +38,7 @@ spec:
             - 'until nc -z $DB_HOST $port; do echo waiting for db; sleep 2; done;'
           envFrom:
             - secretRef:
-                name: {{ .Values.reviewApp.secretRefName }}
+                name: {{ .Values.secretRefName }}
             - secretRef:
                 name: {{ .Values.reviewDb.clusterName }}-app # created by CNPG
             - configMapRef:
@@ -55,15 +55,15 @@ spec:
               memory: "256Mi"
       containers:
         - name: review-app
-          image: "{{ .Values.reviewApp.image.repository }}:{{ .Values.reviewApp.image.tag }}"
-          imagePullPolicy: {{ .Values.reviewApp.image.pullPolicy }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           resources:
-            {{- toYaml .Values.reviewApp.resources | nindent 12 }}
+            {{- toYaml .Values.resources | nindent 12 }}
           ports:
-            - containerPort: {{ .Values.reviewApp.service.port }}
+            - containerPort: {{ .Values.service.port }}
           envFrom:
             - secretRef:
-                name: {{ .Values.reviewApp.secretRefName }}
+                name: {{ .Values.secretRefName }}
             - secretRef:
                 name: {{ .Values.reviewDb.clusterName }}-app # created by CNPG
             - configMapRef:

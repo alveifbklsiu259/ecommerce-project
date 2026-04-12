@@ -28,4 +28,4 @@ spec:
               replacePrefixMatch: /carts
       backendRefs:
         - name: {{ include "cart-app.fullname" . }}
-          port: {{ .Values.cartApp.service.port }}
+          port: {{ .Values.service.port }}

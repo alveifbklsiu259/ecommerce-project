@@ -28,7 +28,7 @@ spec:
               replacePrefixMatch: /products
       backendRefs:
         - name: {{ include "product-app.fullname" . }}
-          port: {{ .Values.productApp.service.port }}
+          port: {{ .Values.service.port }}
 
     - matches:
         - path:
@@ -42,7 +42,7 @@ spec:
               replacePrefixMatch: /categories
       backendRefs:
         - name: {{ include "product-app.fullname" . }}
-          port: {{ .Values.productApp.service.port }}
+          port: {{ .Values.service.port }}
 
     - matches:
         - path:
@@ -53,10 +53,10 @@ spec:
           urlRewrite:
             path:
               type: ReplacePrefixMatch
-              replacePrefixMatch: /filter-deminiters
+              replacePrefixMatch: /filter-delimiters
       backendRefs:
         - name: {{ include "product-app.fullname" . }}
-          port: {{ .Values.productApp.service.port }}
+          port: {{ .Values.service.port }}
 
     - matches:
         - path:
@@ -70,7 +70,7 @@ spec:
               replacePrefixMatch: /filters
       backendRefs:
         - name: {{ include "product-app.fullname" . }}
-          port: {{ .Values.productApp.service.port }}
+          port: {{ .Values.service.port }}
 
     - matches:
         - path:
@@ -84,4 +84,4 @@ spec:
               replacePrefixMatch: /sort-options
       backendRefs:
         - name: {{ include "product-app.fullname" . }}
-          port: {{ .Values.productApp.service.port }}
+          port: {{ .Values.service.port }}

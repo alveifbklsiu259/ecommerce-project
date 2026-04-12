@@ -22,4 +22,4 @@ spec:
             value: /
       backendRefs:
         - name: {{ include "frontend-app.fullname" . }}
-          port: {{ .Values.frontendApp.service.port }}
+          port: {{ .Values.service.port }}

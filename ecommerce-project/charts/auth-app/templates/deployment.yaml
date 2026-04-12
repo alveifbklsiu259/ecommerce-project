@@ -6,7 +6,7 @@ metadata:
   labels:
     {{- include "auth-app.labels" . | nindent 4 }}
 spec:
-  replicas: {{ .Values.authApp.replicaCount }}
+  replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
       {{- include "auth-app.selectorLabels" . | nindent 6 }}
@@ -36,7 +36,7 @@ spec:
             - 'timeout 90 sh -c "until nc -z $DB_HOST $DB_PORT; do echo waiting for database; sleep 5; done"'
           envFrom:
             - secretRef:
-                name: {{ .Values.authApp.secretRefName }}
+                name: {{ .Values.secretRefName }}
             - configMapRef:
                 name: {{ include "auth-app.fullname" . }}-configmap
           securityContext:
@@ -53,14 +53,14 @@ spec:
         runAsUser: 1001
       containers:
         - name: auth-app
-          image: "{{ .Values.authApp.image.repository }}:{{ .Values.authApp.image.tag }}"
-          imagePullPolicy: {{ .Values.authApp.image.pullPolicy }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           resources:
-            {{- toYaml .Values.authApp.resources | nindent 12 }}
+            {{- toYaml .Values.resources | nindent 12 }}
           ports:
-            - containerPort: {{ .Values.authApp.service.port }}
+            - containerPort: {{ .Values.service.port }}
           envFrom:
             - secretRef:
-                name: {{ .Values.authApp.secretRefName }}
+                name: {{ .Values.secretRefName }}
             - configMapRef:
                 name: {{ include "auth-app.fullname" . }}-configmap

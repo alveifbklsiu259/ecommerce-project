@@ -1,23 +1,22 @@
-authApp:
-  replicaCount: 2
-  image:
-    repository: auth-service
-    tag: latest
-    pullPolicy: IfNotPresent
-  service:
-    port: 5050
-  env:
-    NODE_ENV: development
-    PORT: "5050"
-    SITE_NAME: "test-site-name"
-  secretRefName: auth-app-secret
-  resources:
-    requests:
-      cpu: "250m"
-      memory: "512Mi"
-    limits:
-      cpu: "500m"
-      memory: "1Gi"
+replicaCount: 2
+image:
+  repository: auth-service
+  tag: latest
+  pullPolicy: IfNotPresent
+service:
+  port: 5050
+env:
+  NODE_ENV: development
+  PORT: "5050"
+  SITE_NAME: "test-site-name"
+secretRefName: auth-app-secret
+resources:
+  requests:
+    cpu: "250m"
+    memory: "512Mi"
+  limits:
+    cpu: "500m"
+    memory: "1Gi"
 
 mongodb:
   enabled: true

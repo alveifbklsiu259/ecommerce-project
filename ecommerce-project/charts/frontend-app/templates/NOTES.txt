@@ -1,5 +1,5 @@
-{{- if .Values.frontendApp.service.port }}
-1. The frontend-app service is running on port {{ .Values.frontendApp.service.port }}.
+{{- if .Values.service.port }}
+1. The frontend-app service is running on port {{ .Values.service.port }}.
 
 2. To check pods:
    kubectl get pods -n {{ .Release.Namespace }} -l app={{ include "frontend-app.name" . }}

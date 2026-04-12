@@ -21,7 +21,7 @@ spec:
             - 'until nc -z $DB_HOST $port; do echo waiting for db; sleep 2; done;'
           envFrom:
             - secretRef:
-                name: {{ .Values.reviewApp.secretRefName }}
+                name: {{ .Values.secretRefName }}
             - secretRef:
                 name: {{ .Values.reviewDb.clusterName }}-app # created by CNPG
             - configMapRef:
@@ -38,12 +38,12 @@ spec:
               memory: "256Mi"
       containers:
         - name: migration
-          image: "{{ .Values.reviewApp.image.repository }}:{{ .Values.reviewApp.image.tag }}"
-          imagePullPolicy: {{ .Values.reviewApp.image.pullPolicy }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           command: ["alembic", "upgrade", "head"]
           envFrom:
             - secretRef:
-                name: {{ .Values.reviewApp.secretRefName }}
+                name: {{ .Values.secretRefName }}
             - secretRef:
                 name: {{ .Values.reviewDb.clusterName }}-app # created by CNPG
             - configMapRef:

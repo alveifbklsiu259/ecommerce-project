@@ -1,20 +1,19 @@
-reviewApp:
-  replicaCount: 2
-  image:
-    repository: review-service
-    tag: latest
-    pullPolicy: IfNotPresent
-  service:
-    port: 8000
-  env:
-  secretRefName: review-app-secret
-  resources:
-    requests:
-      cpu: "250m"
-      memory: "512Mi"
-    limits:
-      cpu: "500m"
-      memory: "1Gi"
+replicaCount: 2
+image:
+  repository: review-service
+  tag: latest
+  pullPolicy: IfNotPresent
+service:
+  port: 8000
+env:
+secretRefName: review-app-secret
+resources:
+  requests:
+    cpu: "250m"
+    memory: "512Mi"
+  limits:
+    cpu: "500m"
+    memory: "1Gi"
 
 reviewDb:
   clusterName: review-app-db

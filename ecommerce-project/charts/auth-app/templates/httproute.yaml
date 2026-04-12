@@ -28,7 +28,7 @@ spec:
               replacePrefixMatch: /auth
       backendRefs:
         - name: {{ include "auth-app.fullname" . }}
-          port: {{ .Values.authApp.service.port }}
+          port: {{ .Values.service.port }}
 
     - matches:
         - path:
@@ -42,7 +42,7 @@ spec:
               replacePrefixMatch: /users
       backendRefs:
         - name: {{ include "auth-app.fullname" . }}
-          port: {{ .Values.authApp.service.port }}
+          port: {{ .Values.service.port }}
 
     - matches:
         - path:
@@ -56,18 +56,4 @@ spec:
               replacePrefixMatch: /admin
       backendRefs:
         - name: {{ include "auth-app.fullname" . }}
-          port: {{ .Values.authApp.service.port }}
-
-    - matches:
-        - path:
-            type: PathPrefix
-            value: /auth
-        - path:
-            type: PathPrefix
-            value: /users
-        - path:
-            type: PathPrefix
-            value: /admin
-      backendRefs:
-        - name: {{ include "auth-app.fullname" . }}
-          port: {{ .Values.authApp.service.port }}
+          port: {{ .Values.service.port }}

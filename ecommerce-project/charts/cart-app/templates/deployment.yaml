@@ -6,7 +6,7 @@ metadata:
   labels:
     {{- include "cart-app.labels" . | nindent 4 }}
 spec:
-  replicas: {{ .Values.cartApp.replicaCount }}
+  replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
       {{- include "cart-app.selectorLabels" . | nindent 6 }}
@@ -38,7 +38,7 @@ spec:
             - 'until nc -z $DB_HOST $port; do echo waiting for db; sleep 2; done;'
           envFrom:
             - secretRef:
-                name: {{ .Values.cartApp.secretRefName }}
+                name: {{ .Values.secretRefName }}
             - secretRef:
                 name: {{ .Values.cartDb.clusterName }}-app # created by CNPG
             - configMapRef:
@@ -55,15 +55,15 @@ spec:
               memory: "256Mi"
       containers:
         - name: cart-app
-          image: "{{ .Values.cartApp.image.repository }}:{{ .Values.cartApp.image.tag }}"
-          imagePullPolicy: {{ .Values.cartApp.image.pullPolicy }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           resources:
-            {{- toYaml .Values.cartApp.resources | nindent 12 }}
+            {{- toYaml .Values.resources | nindent 12 }}
           ports:
-            - containerPort: {{ .Values.cartApp.service.port }}
+            - containerPort: {{ .Values.service.port }}
           envFrom:
             - secretRef:
-                name: {{ .Values.cartApp.secretRefName }}
+                name: {{ .Values.secretRefName }}
             - secretRef:
                 name: {{ .Values.cartDb.clusterName }}-app # created by CNPG
             - configMapRef:

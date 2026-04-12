@@ -6,7 +6,7 @@ metadata:
   labels:
     {{- include "product-app.labels" . | nindent 4 }}
 spec:
-  replicas: {{ .Values.productApp.replicaCount }}
+  replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
       {{- include "product-app.selectorLabels" . | nindent 6 }}
@@ -38,7 +38,7 @@ spec:
             - 'until nc -z $DB_HOST $port; do echo waiting for db; sleep 2; done;'
           envFrom:
             - secretRef:
-                name: {{ .Values.productApp.secretRefName }}
+                name: {{ .Values.secretRefName }}
             - secretRef:
                 name: {{ .Values.productDb.clusterName }}-app # created by CNPG
             - configMapRef:
@@ -63,19 +63,19 @@ spec:
             - 'until curl -k -s -o /dev/null -w "%{http_code}" {{ .Values.global.elastic.elasticsearchHost }} | grep -qE "200|401"; do echo waiting for es; sleep 2; done;'
       containers:
         - name: product-app
-          image: "{{ .Values.productApp.image.repository }}:{{ .Values.productApp.image.tag }}"
-          imagePullPolicy: {{ .Values.productApp.image.pullPolicy }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           resources:
-            {{- toYaml .Values.productApp.resources | nindent 12 }}
+            {{- toYaml .Values.resources | nindent 12 }}
           ports:
-            - containerPort: {{ .Values.productApp.service.port }}
+            - containerPort: {{ .Values.service.port }}
           volumeMounts:
             - name: es-certs
               mountPath: /etc/elasticsearch/certs
               readOnly: true
           envFrom:
             - secretRef:
-                name: {{ .Values.productApp.secretRefName }}
+                name: {{ .Values.secretRefName }}
             - secretRef:
                 name: {{ .Values.productDb.clusterName }}-app # created by CNPG
             - configMapRef:

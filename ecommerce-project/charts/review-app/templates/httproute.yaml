@@ -28,7 +28,7 @@ spec:
               replacePrefixMatch: /reviews
       backendRefs:
         - name: {{ include "review-app.fullname" . }}
-          port: {{ .Values.reviewApp.service.port }}
+          port: {{ .Values.service.port }}
     - matches:
         - path:
             type: PathPrefix
@@ -41,7 +41,7 @@ spec:
               replacePrefixMatch: /thumbs
       backendRefs:
         - name: {{ include "review-app.fullname" . }}
-          port: {{ .Values.reviewApp.service.port }}
+          port: {{ .Values.service.port }}
     - matches:
         - path:
             type: PathPrefix
@@ -54,4 +54,4 @@ spec:
               replacePrefixMatch: /docs
       backendRefs:
         - name: {{ include "review-app.fullname" . }}
-          port: {{ .Values.reviewApp.service.port }}
+          port: {{ .Values.service.port }}

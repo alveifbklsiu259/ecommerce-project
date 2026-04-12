@@ -21,7 +21,7 @@ spec:
             - 'until nc -z $DB_HOST $port; do echo waiting for db; sleep 2; done;'
           envFrom:
             - secretRef:
-                name: {{ .Values.productApp.secretRefName }}
+                name: {{ .Values.secretRefName }}
             - secretRef:
                 name: {{ .Values.productDb.clusterName }}-app # created by CNPG
             - configMapRef:
@@ -38,12 +38,12 @@ spec:
               memory: "256Mi"
       containers:
         - name: migration
-          image: "{{ .Values.productApp.image.repository }}:{{ .Values.productApp.image.tag }}"
-          imagePullPolicy: {{ .Values.productApp.image.pullPolicy }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           command: ["npx", "prisma", "migrate", "deploy"]
           envFrom:
             - secretRef:
-                name: {{ .Values.productApp.secretRefName }}
+                name: {{ .Values.secretRefName }}
             - secretRef:
                 name: {{ .Values.productDb.clusterName }}-app # created by CNPG
             - configMapRef:

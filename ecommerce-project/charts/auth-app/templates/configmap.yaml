@@ -8,6 +8,6 @@ metadata:
 data:
   DB_HOST: "{{ .Release.Name }}-mongodb.{{ .Release.Namespace }}.svc.cluster.local"
   DB_PORT: "27017"
-  NODE_ENV: {{ .Values.authApp.env.NODE_ENV | quote }}
-  PORT: {{ .Values.authApp.env.PORT | quote }}
-  SITE_NAME: {{ .Values.authApp.env.SITE_NAME | quote }}
+  NODE_ENV: {{ .Values.env.NODE_ENV | quote }}
+  PORT: {{ .Values.env.PORT | quote }}
+  SITE_NAME: {{ .Values.env.SITE_NAME | quote }}
