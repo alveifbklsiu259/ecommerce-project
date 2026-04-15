@@ -23,7 +23,7 @@ spec:
             - secretRef:
                 name: {{ .Values.secretRefName }}
             - secretRef:
-                name: {{ .Values.productDb.clusterName }}-app # created by CNPG
+                name: {{ .Values.db.clusterName }}-app # created by CNPG
             - configMapRef:
                 name: {{ include "product-app.fullname" . }}-configmap
           securityContext:
@@ -45,7 +45,7 @@ spec:
             - secretRef:
                 name: {{ .Values.secretRefName }}
             - secretRef:
-                name: {{ .Values.productDb.clusterName }}-app # created by CNPG
+                name: {{ .Values.db.clusterName }}-app # created by CNPG
             - configMapRef:
                 name: {{ include "product-app.fullname" . }}-configmap
           env:

@@ -17,7 +17,8 @@ resources:
     cpu: "500m"
     memory: "1Gi"
 
-productDb:
+db:
   clusterName: product-app-db
   databaseName: product
   owner: product_user
+  instances: 3

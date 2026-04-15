@@ -1,10 +1,16 @@
+# TODO:
+# remove unused httproutes
 apiVersion: skaffold/v4beta13
 kind: Config
 metadata:
   name: ecommerce-app
 build:
+  platforms: ["linux/amd64", "linux/arm64"]
   local:
+    useDockerCLI: true
     useBuildkit: true
+  tagPolicy:
+    gitCommit: {}
   artifacts:
     - image: product-service
       context: ../product-service
@@ -60,6 +66,7 @@ build:
           - src: "src/**"
             dest: /app/ecommerce-frontend/src
             strip: "src/"
+
 manifests:
   helm:
     releases:
@@ -73,6 +80,11 @@ manifests:
           review-app.replicaCount: 2
           cart-app.replicaCount: 2
           frontend-app.replicaCount: 2
+          product-app.db.instances: 3
+          auth-app.db.instances: 3
+          review-app.db.instances: 3
+          cart-app.db.instances: 3
+          frontend-app.db.instances: 3
         setValueTemplates:
           product-app.image.repository: "{{.IMAGE_REPO_product_service}}"
           product-app.image.tag: "{{.IMAGE_TAG_product_service}}"
@@ -84,6 +96,10 @@ manifests:
           cart-app.image.tag: "{{.IMAGE_TAG_cart_service}}"
           frontend-app.image.repository: "{{.IMAGE_REPO_ecommerce_frontend}}"
           frontend-app.image.tag: "{{.IMAGE_TAG_ecommerce_frontend}}"
+
+deploy:
+  helm: {}
+
 profiles:
   - name: dev
     activation: [{ command: dev }]
@@ -111,6 +127,11 @@ profiles:
           review-app.replicaCount: 1
           cart-app.replicaCount: 1
           frontend-app.replicaCount: 1
+          product-app.db.instances: 1
+          auth-app.db.instances: 1
+          review-app.db.instances: 1
+          cart-app.db.instances: 1
+          frontend-app.db.instances: 1
 
   - name: prod
 

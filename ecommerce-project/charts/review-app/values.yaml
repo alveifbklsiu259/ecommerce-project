@@ -15,7 +15,8 @@ resources:
     cpu: "500m"
     memory: "1Gi"
 
-reviewDb:
+db:
   clusterName: review-app-db
   databaseName: review
   owner: review_user
+  instances: 3

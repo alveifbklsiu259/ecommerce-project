@@ -16,7 +16,8 @@ resources:
     cpu: "500m"
     memory: "1Gi"
 
-cartDb:
+db:
   clusterName: cart-app-db
   databaseName: cart
   owner: cart_user
+  instances: 3

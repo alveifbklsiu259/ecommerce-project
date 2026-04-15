@@ -40,7 +40,7 @@ spec:
             - secretRef:
                 name: {{ .Values.secretRefName }}
             - secretRef:
-                name: {{ .Values.cartDb.clusterName }}-app # created by CNPG
+                name: {{ .Values.db.clusterName }}-app # created by CNPG
             - configMapRef:
                 name: {{ include "cart-app.fullname" . }}-configmap
           securityContext:
@@ -65,12 +65,12 @@ spec:
             - secretRef:
                 name: {{ .Values.secretRefName }}
             - secretRef:
-                name: {{ .Values.cartDb.clusterName }}-app # created by CNPG
+                name: {{ .Values.db.clusterName }}-app # created by CNPG
             - configMapRef:
                 name: {{ include "cart-app.fullname" . }}-configmap
           env:
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.cartDb.clusterName }}-app # created by CNPG
+                  name: {{ .Values.db.clusterName }}-app # created by CNPG
                   key: password

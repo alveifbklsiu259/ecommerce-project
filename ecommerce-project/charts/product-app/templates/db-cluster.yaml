@@ -1,15 +1,15 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
-  name: {{ .Values.productDb.clusterName }}
+  name: {{ .Values.db.clusterName }}
   namespace: {{ .Release.Namespace }}
 spec:
   enableSuperuserAccess: false
-  instances: 2
+  instances: {{ .Values.db.instances }}
   imageName: ghcr.io/cloudnative-pg/postgresql:16
   storage:
     size: 1Gi
   bootstrap:
     initdb:
-      database: {{ .Values.productDb.databaseName }}
-      owner: {{ .Values.productDb.owner }}
+      database: {{ .Values.db.databaseName }}
+      owner: {{ .Values.db.owner }}

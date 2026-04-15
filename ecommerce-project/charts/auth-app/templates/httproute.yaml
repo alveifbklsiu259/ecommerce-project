@@ -57,3 +57,17 @@ spec:
       backendRefs:
         - name: {{ include "auth-app.fullname" . }}
           port: {{ .Values.service.port }}
+
+    - matches:
+        - path:
+            type: PathPrefix
+            value: "/api/auth/test"
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /test
+      backendRefs:
+        - name: {{ include "auth-app.fullname" . }}
+          port: {{ .Values.service.port }}

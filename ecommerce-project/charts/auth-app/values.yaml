@@ -21,6 +21,7 @@ resources:
 mongodb:
   enabled: true
   architecture: standalone
+  fullnameOverride: "auth-app-db"
 
   auth:
     rootPassword: secret
