@@ -6,9 +6,10 @@ image:
 service:
   port: 5050
 env:
-  NODE_ENV: development
+  NODE_ENV: production
   PORT: "5050"
   SITE_NAME: "test-site-name"
+  API_PREFIX: "/api"
 secretRefName: auth-app-secret
 resources:
   requests:

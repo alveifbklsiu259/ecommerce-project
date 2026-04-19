@@ -2,7 +2,7 @@ global:
   gateway:
     name: ecommerce-gateway
     namespace: traefik
-    hostname: ecommerce.local
+    hostname: ecommercelocal.com
   elastic:
     elasticsearchHost: https://elasticsearch-es-http:9200
     userSecretRefName: elasticsearch-es-elastic-user
