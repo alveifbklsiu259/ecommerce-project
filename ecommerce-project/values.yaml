@@ -10,3 +10,8 @@ global:
     passwordKey: elastic
     certSecretRefName: elasticsearch-es-http-certs-public
     caKey: ca.crt
+  auth:
+    middlewares:
+      verifyUserChain: auth-app-verify-user-chain
+      verifyUser: auth-app-verify-user
+      stripUserHeader: strip-user-headers

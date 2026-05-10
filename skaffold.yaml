@@ -55,6 +55,10 @@ build:
           - src: "src/**"
             dest: /app/cart-service/src
             strip: "src/"
+        hooks:
+          after:
+            - container:
+                command: ["mvn", "-Dmaven.repo.local=/app/cart-service/.m2/repository", "compile", "-DskipTests"]
 
     - image: ecommerce-frontend
       context: ../ecommerce-frontend/

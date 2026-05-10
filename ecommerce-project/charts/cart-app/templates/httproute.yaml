@@ -19,8 +19,31 @@ spec:
     - matches:
         - path:
             type: PathPrefix
+            value: "/api/admin/carts"
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: {{ .Values.global.auth.middlewares.verifyUserChain }}
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /admin/carts
+      backendRefs:
+        - name: {{ include "cart-app.fullname" . }}
+          port: {{ .Values.service.port }}
+    - matches:
+        - path:
+            type: PathPrefix
             value: "/api/carts"
       filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: {{ .Values.global.auth.middlewares.verifyUserChain }}
         - type: URLRewrite
           urlRewrite:
             path:

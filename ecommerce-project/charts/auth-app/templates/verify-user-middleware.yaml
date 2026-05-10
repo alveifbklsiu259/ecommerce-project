@@ -1,0 +1,44 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ .Values.global.auth.middlewares.stripUserHeader }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "auth-app.labels" . | nindent 4 }}
+spec:
+  headers:
+    customRequestHeaders:
+      X-User-Id: ""
+      X-User-Role: ""
+
+---
+
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ .Values.global.auth.middlewares.verifyUser }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "auth-app.labels" . | nindent 4 }}
+spec:
+  forwardAuth:
+    address: http://{{ include "auth-app.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.service.port }}/auth/verify-user
+    trustForwardHeader: true
+    authResponseHeaders:
+      - X-User-Id
+      - X-User-Role
+
+---
+
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ .Values.global.auth.middlewares.verifyUserChain }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "auth-app.labels" . | nindent 4 }}
+spec:
+  chain:
+    middlewares:
+      - name: {{ .Values.global.auth.middlewares.stripUserHeader }}
+      - name: {{ .Values.global.auth.middlewares.verifyUser }}
