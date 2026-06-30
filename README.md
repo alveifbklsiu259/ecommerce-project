@@ -1,6 +1,6 @@
 # E-Commerce Microservices
 
-This repository contains a multi-language e-commerce application designed to run on Kubernetes. The project is still under development, some of the services have not been implemented.
+This repository contains a multi-language e-commerce application designed to run on Kubernetes. The project is still under development, some of the services have not been implemented yet.
 
 ## Architecture Blueprint
 
@@ -86,19 +86,19 @@ graph LR
     ReviewDB -->|CDC| Elastic
 ```
 
-| Service                                 | Language           | Description                                                                                    |
-| :-------------------------------------- | :----------------- | :--------------------------------------------------------------------------------------------- |
-| [frontend](/src/frontend)               | React              | Web interface for browsing products, managing carts, viewing reviews, and user authentication. |
-| [auth-service](/src/auth-service)       | Node.js (Express)  | Handles user sessions via JWT and supports multi-provider OAuth.                               |
-| [product-service](/src/product-service) | Node.js (Express)  | Manages the main product catalog data.                                                         |
-| [search-service](/src/product-service)  | Node.js (Express)  | Powers product search, filtering, and autocomplete suggestions using Elasticsearch.            |
-| [review-service](/src/review-service)   | Python (FastAPI)   | Manages customer product ratings and text reviews.                                             |
-| [cart-service](/src/cart-service)       | Java (Spring Boot) | Handles persistent shopping cart storage for users.                                            |
-| recommendation-service                  | TBD                | Planned service to provide personalized product suggestions.                                   |
-| checkout-order-service                  | TBD                | Planned service to handle order creation and checkout flows.                                   |
-| payment-service                         | TBD                | Planned service to process financial transactions securely.                                    |
-| inventory-service                       | TBD                | Planned service to track product stock availability.                                           |
-| fulfillment-shipping-service            | TBD                | Planned service to manage logistics and order delivery tracking.                               |
+| Service                      | Language           | Description                                                                                    |
+| :--------------------------- | :----------------- | :--------------------------------------------------------------------------------------------- |
+| [frontend](/src)             | React              | Web interface for browsing products, managing carts, viewing reviews, and user authentication. |
+| [auth-service](/src)         | Node.js (Express)  | Handles user sessions via JWT and supports multi-provider OAuth.                               |
+| [product-service](/src)      | Node.js (Express)  | Manages the main product catalog data.                                                         |
+| [search-service](/src)       | Node.js (Express)  | Powers product search, filtering, and autocomplete suggestions using Elasticsearch.            |
+| [review-service](/src)       | Python (FastAPI)   | Manages customer product ratings and text reviews.                                             |
+| [cart-service](/src)         | Java (Spring Boot) | Handles persistent shopping cart storage for users.                                            |
+| recommendation-service       | TBD                | Planned service to provide personalized product suggestions.                                   |
+| checkout-order-service       | TBD                | Planned service to handle order creation and checkout flows.                                   |
+| payment-service              | TBD                | Planned service to process financial transactions securely.                                    |
+| inventory-service            | TBD                | Planned service to track product stock availability.                                           |
+| fulfillment-shipping-service | TBD                | Planned service to manage logistics and order delivery tracking.                               |
 
 _Most Databases are PostgreSQL, some are MongoDB_
 
@@ -107,7 +107,7 @@ _Most Databases are PostgreSQL, some are MongoDB_
 - videos
 - screenshots
 
-## Get Started
+## Getting Started
 
 The following guide shows how to run this project locally with `skaffold`
 
@@ -125,9 +125,7 @@ The following guide shows how to run this project locally with `skaffold`
 1. **Clone the repository:**
 
    ```bash
-   git clone <your-repo-url>
-   # - `git clone --recurse-submodules repo`
-   cd <your-repo-folder>
+   git clone --recurse-submodules https://github.com/alveifbklsiu259/ecommerce-project.git
    ```
 
 2. **Start your local Kubernetes cluster:**
@@ -142,19 +140,39 @@ Please make sure your machine has enough resources
 minikube start --driver=docker --memory=10240 --cpus=4
 ```
 
-1. **Install Cluster deps**
+1. **Install Cluster-level infrastructures**
 
-`helmfile sync`
+    - `cd cluster-infra`
+    - `helmfile sync`
+    - This will take a few minutes to install cluster-level infrastructures
+    - Then run `kubectl get pods -A | grep -v "kube-system"`, you should see that they are ready
 
-1. **minikube tunnel**
+```
+```
 
-2. **DNS ??**
+NAMESPACE        NAME                                                READY   STATUS      RESTARTS        AGE
+cnpg-system      cnpg-operator-cloudnative-pg-7488c48dc4-b7v75       1/1     Running     0               4m7s
+ecommerce        ecommerce-es-stack-eck-kibana-kb-6bff88dc8f-vnbh5   1/1     Running     0               3m49s
+ecommerce        elasticsearch-es-default-0                          1/1     Running     0               3m49s
+elastic-system   elastic-operator-0                                  1/1     Running     0               4m7s
+traefik          traefik-5f754bc647-vqkm6                            1/1     Running     0               4m7s
 
-get the internal ip
+```
+```
 
-kubectl get svc traefik??
+- Then run `minikube tunnel` (run it in one session, or in the background)
+- get the external IP by:
+  - `kubectl get svc -n traefik`
+    you should see:
 
-then `sudoedit /etc/hosts/
+```
+NAME      TYPE           CLUSTER-IP      EXTERNAL-IP     PORT(S)                                     AGE
+traefik   LoadBalancer   10.103.58.208   10.103.58.208   8000:30556/TCP,80:30336/TCP,443:31294/TCP   6m49s
+```
+
+Copy the external IP `10.103.58.208`
+
+- Run `sudoedit /etc/hosts/
 
 add them to the bottom of the file
 
@@ -162,22 +180,49 @@ add them to the bottom of the file
 <ip> es.ecommercelocal.com
 <ip> kibana.ecommercelocal.com
 
-open tunnel
+for example
 
-`minikube tunnel`
+```
+10.103.58.208 ecommercelocal.com
+10.103.58.208 es.ecommercelocal.com
+10.103.58.208 kibana.ecommercelocal.com
+```
 
-once the cluster deps are installed,
+Then start provisioning the application services by running:
+
+First go back to  `ecommerce-project` by `cd ..`
+
+Make sure envs for each service is properly set!
 
 `skaffold dev --namespace ecommerce`
+This may take a few minutes to provision
 
-NOTICE Env need to be set
+Then you should see the services Running:
 
----
+```
+ ~  kc get pods -A | grep -v 'kube-system'
+NAMESPACE        NAME                                                READY   STATUS      RESTARTS        AGE
+cnpg-system      cnpg-operator-cloudnative-pg-7488c48dc4-b7v75       1/1     Running     0               21m
+ecommerce        auth-app-db-6869486f44-qbg98                        1/1     Running     0               106s
+ecommerce        cart-app-db-1                                       1/1     Running     0               97s
+ecommerce        cert-copy-job-cert-copier-lkqj7                     0/1     Completed   0               21m
+ecommerce        ecommerce-es-stack-eck-kibana-kb-6bff88dc8f-vnbh5   1/1     Running     0               20m
+ecommerce        ecommerce-project-auth-app-79576665fd-gspf9         1/1     Running     0               106s
+ecommerce        ecommerce-project-cart-app-6f496c58d6-4zrpk         1/1     Running     0               106s
+ecommerce        ecommerce-project-frontend-app-7fdf9fc456-xwt4g     1/1     Running     0               106s
+ecommerce        ecommerce-project-product-app-6bc4d8f445-rndrm      1/1     Running     0               106s
+ecommerce        ecommerce-project-review-app-5b4d9f975f-w2knr       1/1     Running     0               106s
+ecommerce        elasticsearch-es-default-0                          1/1     Running     0               20m
+ecommerce        product-app-db-1                                    1/1     Running     0               97s
+ecommerce        review-app-db-1                                     1/1     Running     0               97s
+elastic-system   elastic-operator-0                                  1/1     Running     0               21m
+traefik          generate-self-signed-cert-7kwws                     0/1     Completed   0               21m
+traefik          traefik-5f754bc647-vqkm6                            1/1     Running     0               21m
+```
 
-Run skaffold run (first time will be slow, it can take ~20 minutes). This will build and deploy the application. If you need to rebuild the images automatically as you refactor the code, run skaffold dev command.
+After that, open your browser, visit `https://ecommercelocal.com/`,
+you will see Warning for "Your connection is not private"
 
-Run kubectl get pods to verify the Pods are ready and running.
+Press "Advanced", then "Proceed to ecommercelocal.com (unsafe)"
 
-Run kubectl port-forward deployment/frontend 8080:8080 to forward a port to the frontend service.
-
-Navigate to localhost:8080 to access the web frontend.
+And you'll see the frontend page

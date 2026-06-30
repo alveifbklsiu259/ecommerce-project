@@ -2,6 +2,15 @@
 # remove unused httproutes
 # update each svc's git clone part in README
 # update frontend readme
+# update skaffold to point services to src/
+# should update auth docs, like
+# * @desc Register a user by their social account
+# * @route POST /auth/oauth/signup
+# * @access Private <--------------------------------- should be public
+# templates secrets
+# oauth callback failure
+# email logo
+#
 apiVersion: skaffold/v4beta13
 kind: Config
 metadata:
@@ -15,7 +24,7 @@ build:
     gitCommit: {}
   artifacts:
     - image: product-service
-      context: ../product-service
+      context: ./src/product-service
       docker:
         dockerfile: Dockerfile
         target: prod
@@ -26,7 +35,7 @@ build:
             strip: "src/"
 
     - image: auth-service
-      context: ../auth-service
+      context: ./src/auth-service
       docker:
         dockerfile: Dockerfile
         target: prod
@@ -37,7 +46,7 @@ build:
             strip: "src/"
 
     - image: review-service
-      context: ../review-service
+      context: ./src/review-service
       docker:
         dockerfile: Dockerfile
         target: prod
@@ -48,7 +57,7 @@ build:
             strip: "review_service/"
 
     - image: cart-service
-      context: ../cart-service
+      context: ./src/cart-service
       docker:
         dockerfile: Dockerfile
         target: prod
@@ -69,7 +78,7 @@ build:
                   ]
 
     - image: ecommerce-frontend
-      context: ../ecommerce-frontend/
+      context: ./src/ecommerce-frontend/
       docker:
         dockerfile: Dockerfile
         target: prod

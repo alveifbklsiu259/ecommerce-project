@@ -1,1 +1,6 @@
-test
+CHART RELEASE DETAILS:
+  Release Name: {{ .Release.Name }}
+  Namespace:    {{ .Release.Namespace }}
+  Status:       Deployed
+
+The E-commerce application has been deployed successfully via the Umbrella Chart!
