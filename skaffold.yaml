@@ -1,5 +1,7 @@
 # TODO:
 # remove unused httproutes
+# update each svc's git clone part in README
+# update frontend readme
 apiVersion: skaffold/v4beta13
 kind: Config
 metadata:
@@ -58,7 +60,13 @@ build:
         hooks:
           after:
             - container:
-                command: ["mvn", "-Dmaven.repo.local=/app/cart-service/.m2/repository", "compile", "-DskipTests"]
+                command:
+                  [
+                    "mvn",
+                    "-Dmaven.repo.local=/app/cart-service/.m2/repository",
+                    "compile",
+                    "-DskipTests",
+                  ]
 
     - image: ecommerce-frontend
       context: ../ecommerce-frontend/

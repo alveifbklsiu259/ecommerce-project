@@ -16,10 +16,37 @@ spec:
       name: {{ .Values.global.gateway.name }}
       namespace: {{ .Values.global.gateway.namespace }}
   rules:
+    # Reviews for logged-in user
     - matches:
         - path:
             type: PathPrefix
             value: "/api/reviews"
+          method: GET
+          headers:
+            - type: RegularExpression
+              name: "Authorization"
+              value: "^Bearer .+$"
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: {{ .Values.global.auth.middlewares.verifyUserChain }}
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /reviews
+      backendRefs:
+        - name: {{ include "review-app.fullname" . }}
+          port: {{ .Values.service.port }}
+
+    # Reviews for anonymous user
+    - matches:
+        - path:
+            type: PathPrefix
+            value: "/api/reviews"
+          method: GET
       filters:
         - type: URLRewrite
           urlRewrite:
@@ -29,16 +56,77 @@ spec:
       backendRefs:
         - name: {{ include "review-app.fullname" . }}
           port: {{ .Values.service.port }}
+
+    # Operations that required logged-in user
+    - matches:
+        - path:
+            type: PathPrefix
+            value: "/api/reviews"
+          # (POST, PUT, PATCH, DELETE) since GET was already captured by rules 1 & 2 above.
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: {{ .Values.global.auth.middlewares.verifyUserChain }}
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /reviews
+      backendRefs:
+        - name: {{ include "review-app.fullname" . }}
+          port: {{ .Values.service.port }}
+
+    # public
     - matches:
         - path:
             type: PathPrefix
             value: "/api/thumbs"
+          method: GET
       filters:
         - type: URLRewrite
           urlRewrite:
             path:
               type: ReplacePrefixMatch
               replacePrefixMatch: /thumbs
+      backendRefs:
+        - name: {{ include "review-app.fullname" . }}
+          port: {{ .Values.service.port }}
+
+    # Operations that required logged-in user
+    - matches:
+        - path:
+            type: PathPrefix
+            value: "/api/thumbs"
+          # (POST, PUT, PATCH, DELETE) since GET was already captured by rules 1 & 2 above.
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: {{ .Values.global.auth.middlewares.verifyUserChain }}
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /thumbs
+      backendRefs:
+        - name: {{ include "review-app.fullname" . }}
+          port: {{ .Values.service.port }}
+
+    # public
+    - matches:
+        - path:
+            type: PathPrefix
+            value: "/api/reviews-test"
+          method: GET
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /reviews-test
       backendRefs:
         - name: {{ include "review-app.fullname" . }}
           port: {{ .Values.service.port }}

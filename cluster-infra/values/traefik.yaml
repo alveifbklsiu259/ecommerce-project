@@ -2,6 +2,10 @@ providers:
   kubernetesGateway:
     enabled: true
 
+# deployment:
+#   enabled: true
+#   replicas: 2
+
 logs:
   general:
     level: INFO
