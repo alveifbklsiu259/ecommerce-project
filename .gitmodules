@@ -1,3 +1,15 @@
 [submodule "src/frontend"]
 	path = src/frontend
 	url = git@github.com:alveifbklsiu259/ecommerce-frontend.git
+[submodule "src/cart-service"]
+	path = src/cart-service
+	url = git@github.com:alveifbklsiu259/cart-service.git
+[submodule "src/product-service"]
+	path = src/product-service
+	url = git@github.com:alveifbklsiu259/product-service.git
+[submodule "src/auth-service"]
+	path = src/auth-service
+	url = git@github.com:alveifbklsiu259/auth-service.git
+[submodule "src/review-service"]
+	path = src/review-service
+	url = git@github.com:alveifbklsiu259/review-service.git

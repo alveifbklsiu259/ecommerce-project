@@ -86,72 +86,19 @@ graph LR
     ReviewDB -->|CDC| Elastic
 ```
 
-<table style="border: 1px solid black; border-collapse: collapse; width: 100%;">
-  <thead>
-    <tr>
-      <th style="border: 1px solid black; padding: 8px; text-align: left;">Service</th>
-      <th style="border: 1px solid black; padding: 8px; text-align: left;">Language / Tech</th>
-      <th style="border: 1px solid black; padding: 8px; text-align: left;">Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="border: 1px solid black; padding: 8px;"><strong>frontend</strong></td>
-      <td style="border: 1px solid black; padding: 8px;">React</td>
-      <td style="border: 1px solid black; padding: 8px;">Web interface for browsing products, managing carts, viewing reviews, and user authentication.</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid black; padding: 8px;"><strong>auth-service</strong></td>
-      <td style="border: 1px solid black; padding: 8px;">Express (Node.js)</td>
-      <td style="border: 1px solid black; padding: 8px;">Handles user sessions via JWT and supports multi-provider OAuth.</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid black; padding: 8px;"><strong>product-service</strong></td>
-      <td style="border: 1px solid black; padding: 8px;">Express (Node.js)</td>
-      <td style="border: 1px solid black; padding: 8px;">Manages the main product catalog data.</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid black; padding: 8px;"><strong>search-service</strong></td>
-      <td style="border: 1px solid black; padding: 8px;">Express (Node.js)</td>
-      <td style="border: 1px solid black; padding: 8px;">Powers product search, filtering, and autocomplete suggestions using Elasticsearch.</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid black; padding: 8px;"><strong>review-service</strong></td>
-      <td style="border: 1px solid black; padding: 8px;">FastAPI (Python)</td>
-      <td style="border: 1px solid black; padding: 8px;">Manages customer product ratings and text reviews.</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid black; padding: 8px;"><strong>cart-service</strong></td>
-      <td style="border: 1px solid black; padding: 8px;">Spring Boot (Java)</td>
-      <td style="border: 1px solid black; padding: 8px;">Handles persistent shopping cart storage for users.</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid black; padding: 8px;"><strong>recommendation-service</strong></td>
-      <td style="border: 1px solid black; padding: 8px; color: gray;">TBD</td>
-      <td style="border: 1px solid black; padding: 8px; color: gray;">Planned service to provide personalized product suggestions.</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid black; padding: 8px;"><strong>checkout-order-service</strong></td>
-      <td style="border: 1px solid black; padding: 8px; color: gray;">TBD</td>
-      <td style="border: 1px solid black; padding: 8px; color: gray;">Planned service to handle order creation and checkout flows.</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid black; padding: 8px;"><strong>payment-service</strong></td>
-      <td style="border: 1px solid black; padding: 8px; color: gray;">TBD</td>
-      <td style="border: 1px solid black; padding: 8px; color: gray;">Planned service to process financial transactions securely.</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid black; padding: 8px;"><strong>inventory-service</strong></td>
-      <td style="border: 1px solid black; padding: 8px; color: gray;">TBD</td>
-      <td style="border: 1px solid black; padding: 8px; color: gray;">Planned service to track product stock availability.</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid black; padding: 8px;"><strong>fulfillment-shipping-service</strong></td>
-      <td style="border: 1px solid black; padding: 8px; color: gray;">TBD</td>
-      <td style="border: 1px solid black; padding: 8px; color: gray;">Planned service to manage logistics and order delivery tracking.</td>
-    </tr>
-  </tbody>
-</table>
+| Service                                 | Language           | Description                                                                                    |
+| :-------------------------------------- | :----------------- | :--------------------------------------------------------------------------------------------- |
+| [frontend](/src/frontend)               | React              | Web interface for browsing products, managing carts, viewing reviews, and user authentication. |
+| [auth-service](/src/auth-service)       | Node.js (Express)  | Handles user sessions via JWT and supports multi-provider OAuth.                               |
+| [product-service](/src/product-service) | Node.js (Express)  | Manages the main product catalog data.                                                         |
+| [search-service](/src/product-service)  | Node.js (Express)  | Powers product search, filtering, and autocomplete suggestions using Elasticsearch.            |
+| [review-service](/src/review-service)   | Python (FastAPI)   | Manages customer product ratings and text reviews.                                             |
+| [cart-service](/src/cart-service)       | Java (Spring Boot) | Handles persistent shopping cart storage for users.                                            |
+| recommendation-service                  | TBD                | Planned service to provide personalized product suggestions.                                   |
+| checkout-order-service                  | TBD                | Planned service to handle order creation and checkout flows.                                   |
+| payment-service                         | TBD                | Planned service to process financial transactions securely.                                    |
+| inventory-service                       | TBD                | Planned service to track product stock availability.                                           |
+| fulfillment-shipping-service            | TBD                | Planned service to manage logistics and order delivery tracking.                               |
 
 _Most Databases are PostgreSQL, some are MongoDB_
 
