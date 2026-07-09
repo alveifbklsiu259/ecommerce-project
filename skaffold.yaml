@@ -1,8 +1,6 @@
 # TODO:
 # remove unused httproutes
 # update each svc's git clone part in README
-# update frontend readme
-# update skaffold to point services to src/
 # should update auth docs, like
 # * @desc Register a user by their social account
 # * @route POST /auth/oauth/signup
@@ -10,6 +8,7 @@
 # templates secrets
 # oauth callback failure
 # email logo
+# update each service's github description
 #
 apiVersion: skaffold/v4beta13
 kind: Config

@@ -1,0 +1,95 @@
+# temporary seed job for development
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "product-app.fullname" . }}-seed
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "product-app.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-delete-policy": hook-succeeded
+    "helm.sh/hook-weight": "10"  # higher the latter
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: wait-for-db
+          image: busybox:1.36.1
+          command:
+            - sh
+            - -c
+            - 'until nc -z $DB_HOST $port; do echo waiting for db; sleep 2; done;'
+          envFrom:
+            - secretRef:
+                name: {{ .Values.secretRefName }}
+            - secretRef:
+                name: {{ .Values.db.clusterName }}-app # created by CNPG
+            - configMapRef:
+                name: {{ include "product-app.fullname" . }}-configmap
+          securityContext:
+            readOnlyRootFilesystem: true
+            runAsUser: 1001
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
+
+        - name: wait-for-es
+          image: curlimages/curl:8.4.0
+          command:
+            - sh
+            - -c
+            - 'until curl -k -s -o /dev/null -w "%{http_code}" {{ .Values.global.elastic.elasticsearchHost }} | grep -qE "200|401"; do echo waiting for es; sleep 2; done;'
+
+      containers:
+        - name: seed
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - |
+              npx prisma generate && \
+              npx tsx prisma/seed/seed.ts && \
+              npx tsx seed/elastic/seed.ts --reset
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: es-certs
+              mountPath: /etc/elasticsearch/certs
+              readOnly: true
+          envFrom:
+            - secretRef:
+                name: {{ .Values.secretRefName }}
+            - secretRef:
+                name: {{ .Values.db.clusterName }}-app # created by CNPG
+            - configMapRef:
+                name: {{ include "product-app.fullname" . }}-configmap
+          env:
+            - name: DATABASE_URL
+              value: "postgresql://$(username):$(password)@$(DB_HOST):$(port)/$(dbname)"
+            - name: ELASTIC_HOST
+              value: {{ .Values.global.elastic.elasticsearchHost }}
+            - name: ELASTIC_CERTIFICATE
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.global.elastic.certSecretRefName }}
+                  key: {{ .Values.global.elastic.caKey }}
+            - name: ELASTIC_CERTIFICATE_PATH
+              value: "/etc/elasticsearch/certs/{{ .Values.global.elastic.caKey }}"
+            - name: ELASTIC_USERNAME 
+              value: {{ .Values.global.elastic.username }}
+            - name: ELASTIC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.global.elastic.userSecretRefName }}
+                  key: {{ .Values.global.elastic.passwordKey }}
+      volumes:
+        - name: es-certs
+          secret:
+            secretName: {{ .Values.global.elastic.certSecretRefName }}

@@ -109,98 +109,136 @@ _Most Databases are PostgreSQL, some are MongoDB_
 
 ## Getting Started
 
-The following guide shows how to run this project locally with `skaffold`
+This guide walks you through setting up and running the entire e-commerce locally using **Skaffold** and **Minikube**.
 
-### Requirements
+### Prerequisites
 
-- minikube 1.38+
-- kubectl
-- helm 4.1.3+
-- skaffold 2.18.3+
-- helmfile 1.4.4+
-- docker 29.4+
+#### System Requirements
 
-### Steps
+Ensure your local development machine has at least these available resources allocated:
 
-1. **Clone the repository:**
+- **CPUs**: 4 cores
+- **Memory**: 10.0 GiB
+- **Disk Space**: 20 GB
 
-   ```bash
-   git clone --recurse-submodules https://github.com/alveifbklsiu259/ecommerce-project.git
-   ```
+#### Required CLI Tools
 
-2. **Start your local Kubernetes cluster:**
+Install the following versions (or higher) before proceeding:
 
-Please make sure your machine has enough resources
+- **Docker**: v29.4+
+- **Minikube**: v1.38+
+- **Kubectl**: Latest stable
+- **Helm**: v4.2.2+
+- **Helmfile**: v1.4.4+
+- **Skaffold**: v2.18.3+
 
-- 4 CPUs
-- 10.0 GiB memory
-- 20 GB disk space
+### Deployment Steps
+
+#### Step 1: Clone the Repository
+
+Clone the project with all submodules:
+
+```bash
+git clone --recurse-submodules https://github.com/alveifbklsiu259/ecommerce-project.git
+cd ecommerce-project
+```
+
+#### Step 2: Start Minikube
+
+Initialize local Kubernetes cluster with the required resource limits using the Docker driver:
 
 ```bash
 minikube start --driver=docker --memory=10240 --cpus=4
 ```
 
-1. **Install Cluster-level infrastructures**
+#### Step 3: Install Cluster Infrastructure
 
-    - `cd cluster-infra`
-    - `helmfile sync`
-    - This will take a few minutes to install cluster-level infrastructures
-    - Then run `kubectl get pods -A | grep -v "kube-system"`, you should see that they are ready
+Deploy core infrastructure components (Traefik, CloudNativePG, and Elastic Operators) via Helmfile:
 
+```bash
+cd cluster-infra
+helmfile sync
 ```
+
+_Note: This process provisions the base cluster layers and will take a few minutes to complete._
+
+To verify that the cluster infrastructure is up and running, execute:
+
+```bash
+kubectl get pods -A | grep -v "kube-system"
 ```
 
+Ensure all operator and stack pods show a status of `Running`:
+
+```text
 NAMESPACE        NAME                                                READY   STATUS      RESTARTS        AGE
 cnpg-system      cnpg-operator-cloudnative-pg-7488c48dc4-b7v75       1/1     Running     0               4m7s
 ecommerce        ecommerce-es-stack-eck-kibana-kb-6bff88dc8f-vnbh5   1/1     Running     0               3m49s
 ecommerce        elasticsearch-es-default-0                          1/1     Running     0               3m49s
 elastic-system   elastic-operator-0                                  1/1     Running     0               4m7s
 traefik          traefik-5f754bc647-vqkm6                            1/1     Running     0               4m7s
-
-```
 ```
 
-- Then run `minikube tunnel` (run it in one session, or in the background)
-- get the external IP by:
-  - `kubectl get svc -n traefik`
-    you should see:
+#### Step 4: Configure Local Networking
 
+1. **Start the Network Tunnel:**  
+   Open a **new terminal session** and start the Minikube network bridge to assign an external IP to your LoadBalancer service:
+
+   ```bash
+   minikube tunnel
+   ```
+
+   _Keep this terminal window running in the background._
+
+2. **Retrieve the External IP:**  
+   In another terminal window, fetch the target routing IP address for Traefik:
+
+   ```bash
+   kubectl get svc -n traefik
+   ```
+
+   Locate and copy the value from the `EXTERNAL-IP` column:
+
+   ```text
+   NAME      TYPE           CLUSTER-IP      EXTERNAL-IP     PORT(S)                                     AGE
+   traefik   LoadBalancer   10.103.58.208   10.103.58.208   8000:30556/TCP,80:30336/TCP,443:31294/TCP   6m49s
+   ```
+
+3. **Map Local Hostnames:**  
+   Open your local hosts routing table:
+   - **Linux / macOS:**  
+     `sudoedit /etc/hosts`.
+   - **Windows (PowerShell as Admin):**  
+     Run `Start-Process notepad.exe C:\Windows\System32\drivers\etc\hosts -Verb RunAs`
+
+   Append your mapped Traefik External IP to the bottom of the configuration file, for example:
+
+   ```text
+   10.103.58.208 ecommercelocal.com
+   10.103.58.208 es.ecommercelocal.com
+   10.103.58.208 kibana.ecommercelocal.com
+   ```
+
+#### Step 5: Provision Application Services
+
+Navigate back up to the root project directory.
+
+```bash
+cd ..
 ```
-NAME      TYPE           CLUSTER-IP      EXTERNAL-IP     PORT(S)                                     AGE
-traefik   LoadBalancer   10.103.58.208   10.103.58.208   8000:30556/TCP,80:30336/TCP,443:31294/TCP   6m49s
+
+> [!Important]
+> Ensure that the environment variables (`.env`) for each service are configured properly before continuing.
+
+Launch Skaffold in development mode inside your active target namespace:
+
+```bash
+skaffold dev --namespace ecommerce
 ```
 
-Copy the external IP `10.103.58.208`
+This may take a few minutes. Once complete, running `kubectl get pods -A | grep -v "kube-system"` will confirm all components are online:
 
-- Run `sudoedit /etc/hosts/
-
-add them to the bottom of the file
-
-<ip> ecommercelocal.com
-<ip> es.ecommercelocal.com
-<ip> kibana.ecommercelocal.com
-
-for example
-
-```
-10.103.58.208 ecommercelocal.com
-10.103.58.208 es.ecommercelocal.com
-10.103.58.208 kibana.ecommercelocal.com
-```
-
-Then start provisioning the application services by running:
-
-First go back to  `ecommerce-project` by `cd ..`
-
-Make sure envs for each service is properly set!
-
-`skaffold dev --namespace ecommerce`
-This may take a few minutes to provision
-
-Then you should see the services Running:
-
-```
- ~  kc get pods -A | grep -v 'kube-system'
+```text
 NAMESPACE        NAME                                                READY   STATUS      RESTARTS        AGE
 cnpg-system      cnpg-operator-cloudnative-pg-7488c48dc4-b7v75       1/1     Running     0               21m
 ecommerce        auth-app-db-6869486f44-qbg98                        1/1     Running     0               106s
@@ -220,9 +258,8 @@ traefik          generate-self-signed-cert-7kwws                     0/1     Com
 traefik          traefik-5f754bc647-vqkm6                            1/1     Running     0               21m
 ```
 
-After that, open your browser, visit `https://ecommercelocal.com/`,
-you will see Warning for "Your connection is not private"
+#### Step 6: Accessing the Web Interface
 
-Press "Advanced", then "Proceed to ecommercelocal.com (unsafe)"
-
-And you'll see the frontend page
+1. Open your browser and navigate to: **`https://ecommercelocal.com/`**
+2. Because the deployment uses a self-signed certificate, your browser will display a security warning (_"Your connection is not private"_).
+3. Click **"Advanced"** and select **"Proceed to ecommercelocal.com (unsafe)"**.
