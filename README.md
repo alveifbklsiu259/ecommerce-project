@@ -104,8 +104,13 @@ _Most Databases are PostgreSQL, some are MongoDB_
 
 ## Demo
 
-- videos
-- screenshots
+[Demo Video (Youtube)](https://www.youtube.com/watch?v=wv8Dpw4mbP8)
+
+| Product Catalog | Product Detail |
+| :---: | :---: |
+| ![Product Catalog Listing](./screenshots/products.png) | ![Product Detail Page](./screenshots/product.png) |
+| **Shopping Cart Page** | |
+| ![Shopping Cart Page](./screenshots/cart-page.png) | |
 
 ## Getting Started
 
@@ -227,8 +232,8 @@ Navigate back up to the root project directory.
 cd ..
 ```
 
-> [!Important]
-> Ensure that the environment variables (`.env`) for each service are configured properly before continuing.
+> [!Note]
+> For demonstration purpose, the secret file for each service is included in the repository, ensure that the data is configured properly before continuing. You can find them in `./ecommerce-project/charts/{service}/templates/secret.yaml`
 
 Launch Skaffold in development mode inside your active target namespace:
 
@@ -236,7 +241,7 @@ Launch Skaffold in development mode inside your active target namespace:
 skaffold dev --namespace ecommerce
 ```
 
-This may take a few minutes. Once complete, running `kubectl get pods -A | grep -v "kube-system"` will confirm all components are online:
+This may take a few minutes. Once complete, running `kubectl get pods -A | grep -v "kube-system"` will confirm all components are running:
 
 ```text
 NAMESPACE        NAME                                                READY   STATUS      RESTARTS        AGE
